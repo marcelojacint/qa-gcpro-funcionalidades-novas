@@ -47,7 +47,8 @@ arquivos, nunca force-push. Nunca `reset --hard`, `checkout --`, `clean` nem sta
    — catálogo velho esconde par que já foi confirmado. **Daqui, o qa-gcpro é só leitura**: nada de editar,
    commitar ou abrir validação lá.
 4. Leia `conhecimento/_geral.md`: os "Avisos para um testador" primeiro (havendo aviso para quem está testando,
-   mostre antes de tudo) e as "Decisões do time".
+   mostre antes de tudo) e as "Decisões do time". Depois, `evolucao/aprendizados.md`: regras promovidas (inclusive as
+   da triagem: sinais de correlação, armadilhas) e o terreno do GCPro.
 
 ## 2. Abrir a rodada
 
@@ -179,6 +180,10 @@ testador".
 ## Registro
 
 Modelo em [assets/modelo-triagem.md](assets/modelo-triagem.md) (o script já o copia). Português com acentos;
-textos do card e da tela entre aspas, literais. Atrito com a triagem (pergunta mal entendida, par que se mostrou
-errado depois) vai para `.claude/skills/qa-funcionalidade-nova/melhorias-candidatas.md`, como as demais
-candidatas.
+textos do card e da tela entre aspas, literais.
+
+**Aprender com a triagem** (ciclo em `evolucao/README.md`): atrito com a triagem (pergunta mal entendida, par que se
+mostrou errado depois, fonte que não respondeu) vira linha `atrito:` no Histórico da `triagem.md`, e o encerramento
+da `qa-funcionalidade-nova` o leva aos candidatos. A triagem não muda a si mesma: isso é da `qa-manutencao`.
+Triagem encaminhada ao qa-gcpro (PARIDADE) também deixa a sua linha em `evolucao/metricas.md` (Classificação
+PARIDADE, Resultado ENCAMINHADA), junto do commit da `triagem.md`.

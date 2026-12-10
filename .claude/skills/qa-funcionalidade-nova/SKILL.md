@@ -41,9 +41,11 @@ fica só lá, para não haver duas versões. Leia as duas antes de toda validaç
 `_geral.md` do qa-gcpro; a mesma diferença decidida de jeitos opostos em cards parecidos; trabalho de outra rodada
 sem commit: diga ao testador na hora. Quem decide é ele.
 
-**Atrito vira candidata a melhoria** em [melhorias-candidatas.md](melhorias-candidatas.md): uma ocorrência por
-card/rodada; vira mudança na skill com 3 ocorrências (2 de testadores diferentes), ou na hora se arrisca dado — sempre
-com o OK do testador e avisando o time.
+**A skill aprende, mas não durante a validação** (ciclo em `evolucao/README.md`). No início, ela lê o que já foi
+promovido (`evolucao/aprendizados.md`); durante, só anota o atrito que a skill causou e a previsão que errou; no
+encerramento, registra a rodada nas métricas, atualiza o débito de cobertura, compara os atritos com os candidatos
+(`evolucao/candidatos.md`) e diz se a manutenção está devida. Mudar skill, modelo ou script é da `qa-manutencao`, numa
+etapa separada — nunca no meio de uma validação (exceção: risco de dado na base, com OK e aviso ao time).
 
 ## Repositório compartilhado
 
@@ -82,8 +84,9 @@ Scripts: só biblioteca padrão do Python, rodados da raiz do repositório (`pyt
    - `rodadas_anteriores` com relatório → é reteste: veja [references/reteste.md](references/reteste.md).
    - Complementar uma validação encerrada, sem mexida do dev (print que faltou, decisão que chegou): `--reabrir`.
 3. **Ler:** "Avisos para um testador" e "Decisões do time" de `conhecimento/_geral.md` (aviso para quem está testando:
-   mostre antes de tudo); as "Decisões do time" do `_geral.md` do qa-gcpro; o catálogo da funcionalidade, se existir;
-   e, nas partes com par na legado, o `padroes-legado/<tela>.md` do qa-gcpro de cada uma.
+   mostre antes de tudo); as "Decisões do time" do `_geral.md` do qa-gcpro; `evolucao/aprendizados.md` (regras
+   promovidas, terreno do GCPro e débito de cobertura); o catálogo da funcionalidade, se existir; e, nas partes com
+   par na legado, o `padroes-legado/<tela>.md` do qa-gcpro de cada uma. Retomada em conversa nova relê tudo isso.
 4. **Achados conhecidos:** leia em `conhecimento/achados-conhecidos.md` as entradas da área do card. Se um reaparecer,
    é ocorrência do achado conhecido, não falha nova deste card.
 
@@ -116,6 +119,9 @@ resumo, a partir da `triagem.md`:
    escreveu mas que toda funcionalidade daquele tipo precisa (obrigatório, inválido, limite, permissão, persistência,
    impressão). Tire os que não se aplicam; não invente regra de negócio — sem fonte, o esperado é pergunta.
 5. **Transversal das telas novas** (`modelos-de-teste/transversal-telas-novas.md`) para toda parte com tela.
+6. **Débito de cobertura:** dimensão com 3 ou mais rodadas sem medir (`evolucao/aprendizados.md`) que cai
+   naturalmente no escopo deste card (ele grava, imprime, tem permissão…) — proponha absorvê-la nesta rodada, com os
+   cenários que a medem. Não force dimensão que o card não toca.
 
 Escreva na seção Cenários, uma tabela por parte (`### <parte>`), com o **Esperado escrito antes de executar**: um
 desfecho só, com o texto literal da tela quando houver. Cenário que grava leva "(grava)". Diga ao testador numa linha
@@ -180,6 +186,15 @@ Prints:    <comparação aberta> · <print da homolog> · <print da legado ou do
 P05 salvo"), o progresso ("14 de 22 cenários verificados") e "Próximo passo (N):" com o bloco. Repita até não
 sobrar cenário que dê para verificar agora.
 
+**Anotar para aprender, sem interromper.** Uma linha no Histórico, na hora:
+
+- `atrito: <o quê>` — o que a skill, um script ou um modelo causou: passo que confundiu o testador, pergunta mal
+  entendida, script que pediu trabalho à mão, cenário que faltou (o testador trouxe ou o card voltou por ele), par na
+  legado que a triagem errou. Defeito do produto não é atrito.
+- `previsão errada: <esperado> → <o que aconteceu> — <o que revelou>` — quando o esperado errou por premissa (massa,
+  regra mal lida, instrumento que não media), não por defeito. A previsão errada costuma ser o achado mais valioso.
+- `triagem corrigida: <parte>, <de> → <para>, <por quê>` — também na `triagem.md`.
+
 **Leitura honesta:**
 
 - Veredito só com a ação feita e o resultado visto (print, leitura da página, relato do testador). Ler o código diz
@@ -237,20 +252,37 @@ Quando o testador pedir, ou quando não sobrar cenário a verificar (aí proponh
 6. **Catálogo da funcionalidade:** crie ou atualize `conhecimento/funcionalidades/<funcionalidade>.md` (modelo em
    [assets/modelo-catalogo-funcionalidade.md](assets/modelo-catalogo-funcionalidade.md)) com o que se confirmou: regras,
    mensagens literais, telas e menus, parâmetros que mudam o comportamento, massa útil. É o que deixa o reteste e o
-   próximo card da mesma área mais rápidos. Cenário que se mostrou útil e não estava em nenhum modelo: proponha
-   incluí-lo no modelo de teste do tipo (com o OK do testador).
+   próximo card da mesma área mais rápidos. Cenário que se mostrou útil e não estava em nenhum modelo vira `atrito:`
+   no Histórico (categoria MODELO): o modelo só muda pela `qa-manutencao`.
 7. **Histórico** com a data e o resultado; **conferir de novo** até sair sem erro.
 8. **Retorno ao dev** — o mesmo formato e a mesma entrega do qa-gcpro, detalhados em
    [references/entrega-dev.md](references/entrega-dev.md): `gerar_relatorio_dev.py` (com `--dev` do responsável no
    card e `--ordem` na ordem de uso), revisão do `relatorio-dev.md` em frases corridas, `checklist-dev.json`, página
    de correções publicada pelo Artifact (`gerar_pagina_dev.py`) e `preparar_entrega_dev.py --abrir` (cabe ou não num
    comentário de 1 MB; partes; PDF como plano B). Nenhum link do Claude vai para o Azure.
-9. **Git:** mostre o que vai no commit (pasta da rodada + `conhecimento/` e `modelos-de-teste/` que você mudou) e
-   pergunte se pode commitar e subir. Com o OK: `git add` só desses caminhos;
-   `git commit -m "qa(<card>): funcionalidade <nome> r<N> — <RESULTADO>"`; `git pull --rebase`; `git push`.
-10. **Resposta final:** resultado e contagem, o link da página de correções (quantas partes e como colar), se cabe
-    num comentário, uma linha por FAL e DIV, o resultado da responsividade, o que ficou pendente e as candidatas a
-    melhoria que chegaram ao ponto de promover. Feche o navegador, se foi usado.
+9. **Aprendizado da rodada** (`evolucao/README.md`) — depois do retorno ao dev pronto, nunca antes:
+   1. **Métricas:** uma linha em `evolucao/metricas.md` (colunas descritas lá), com os "Achados por origem" (de qual
+      tipo de cenário saiu cada FAL e DIV: card, modelo — com o código do cenário —, legado), a triagem (confirmada
+      ou corrigida), as previsões erradas e as dimensões não medidas.
+   2. **Débito de cobertura** em `evolucao/aprendizados.md`: +1 na dimensão que o card tocava e ficou sem medir, zero
+      na que foi medida, nada na que o card não toca; data na última coluna.
+   3. **Candidatos:** leia `evolucao/candidatos.md` e compare cada `atrito:` do Histórico — `NOVA`, `RECORRENTE`
+      (cite o CAND) ou sem evidência suficiente. **Filtro:** só o muito válido (risco à evidência ou ao resultado,
+      atrito que custou parte da rodada, regra que aprovaria algo errado, cenário que faltou e fez o card voltar,
+      triagem que errou o par), no máximo três. Passou no filtro: pergunte "gravar como candidatos?" e, com o OK,
+      crie o `CAND-NNN` ou some a ocorrência ao existente. Nada passou: não toque no assunto.
+   4. **Higienização curta**, em poucas linhas: candidatos duplicados (qual absorve qual) e os que atingiram o
+      critério de promoção com esta rodada — só a proposta; aplicar é da `qa-manutencao`.
+   5. **Manutenção devida?** `python .claude/skills/qa-manutencao/scripts/manutencao_devida.py` — leve a saída, em
+      uma ou poucas linhas, para a resposta final.
+10. **Git:** mostre o que vai no commit (pasta da rodada + o que você mudou em `conhecimento/`, `modelos-de-teste/` e
+    `evolucao/`) e pergunte se pode commitar e subir. Com o OK: `git add` só desses caminhos;
+    `git commit -m "qa(<card>): funcionalidade <nome> r<N> — <RESULTADO>"`; `git pull --rebase`; `git push`. Conflito
+    em `evolucao/` ou `conhecimento/` (outro testador encerrou junto): mantenha as duas linhas; `CAND-NNN` repetido —
+    renumere o seu antes do push.
+11. **Resposta final:** resultado e contagem, o link da página de correções (quantas partes e como colar), se cabe
+    num comentário, uma linha por FAL e DIV, o resultado da responsividade, o que ficou pendente, os candidatos
+    gravados e a linha "Manutenção: …" do passo 9. Feche o navegador, se foi usado.
 
 ## Escrita do relatório
 

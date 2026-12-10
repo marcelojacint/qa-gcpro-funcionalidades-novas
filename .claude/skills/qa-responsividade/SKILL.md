@@ -171,7 +171,7 @@ vizinho.
    itens no `relatorio-dev.md` — RESP como "Responsividade NN", VIS como "Ajuste visual NN", depois das
    observações. O card volta se a funcionalidade **ou** a responsividade sair NÃO CONFORME.
    **Sozinha** (sem `relatorio.md` na pasta), gere o relatório do dev direto deste arquivo e entregue como a
-   `qa-funcionalidade-nova` entrega (encerramento dela, passos 8 a 10):
+   `qa-funcionalidade-nova` entrega (encerramento dela, passos 8 a 11):
    `python .claude/skills/qa-funcionalidade-nova/scripts/gerar_relatorio_dev.py <pasta>/responsividade.md --dev "<responsável pelo card>"`
 6. **Navegador:** volte a janela para 1920×1080. Sozinha, feche o navegador no fim; chamada pela validação, quem
    fecha é ela.

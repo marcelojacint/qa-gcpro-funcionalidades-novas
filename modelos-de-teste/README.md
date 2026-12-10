@@ -33,11 +33,15 @@ cenários que se aplicam para o relatório, adaptados ao caso concreto.
 
 ## Manter os modelos
 
-Os modelos crescem com o uso. Cenário que se mostrou útil num card e não estava em nenhum modelo (o card voltou por
-causa dele, ou o testador o pediu) é proposto no encerramento, com o OK do testador, e entra com a fonte
-`(card NNNN rN, AAAA-MM-DD, testador)`. Cenário que nunca acha nada não sai por isso: modelo bom tem muito cenário que
-passa. Mudança no formato dos modelos passa pelas melhorias candidatas
-(`.claude/skills/qa-funcionalidade-nova/melhorias-candidatas.md`).
+Os modelos crescem com o uso, pelo ciclo de `evolucao/` — nunca no meio de uma validação:
+
+- cada rodada grava em `evolucao/metricas.md` de qual cenário saiu cada achado ("Achados por origem": `modelo 2
+  (cadastro C04, C14)`), o que mostra quais cenários pagam o custo;
+- cenário que faltou (o testador o trouxe, ou o card voltou por ele) vira `atrito:` no Histórico e, se passar no
+  filtro do encerramento, candidato (`evolucao/candidatos.md`, categoria MODELO);
+- a `qa-manutencao` promove o candidato confirmado para o modelo, com a fonte `(CAND-NNN, card rN, AAAA-MM-DD,
+  testador)`, e revisa os modelos pelas métricas. Cenário que nunca acha nada não sai por isso: modelo bom tem muito
+  cenário que passa; sai o que nunca cabe no tipo.
 
 Os padrões das telas novas citados aqui têm uma fonte só: as "Decisões do time" de `padroes-legado/_geral.md` do
 qa-gcpro e as de `conhecimento/_geral.md` deste repositório. Se o texto daqui divergir de lá, vale o de lá — e avise
