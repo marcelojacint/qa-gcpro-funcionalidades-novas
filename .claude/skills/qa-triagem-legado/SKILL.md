@@ -125,7 +125,19 @@ Para cada parte, a **correlação**:
   número, o dado, o documento —, comparado com o mesmo registro; o caminho e a tela são livres.
 - `SEM PAR` — não existe na legado. O esperado vem do card e dos padrões das telas novas.
 - `A CONFIRMAR` — há indício, mas não evidência. Pergunte; sem resposta, a parte segue como `SEM PAR`, com a
-  dúvida registrada.
+  dúvida registrada — e a validação abre o cenário "Conferir se a legado tem <a parte>", que mantém a pergunta viva
+  até o encerramento, em vez de deixá-la só na triagem.
+
+**Pode haver correlação ou não — as duas são normais.** A triagem não procura par a qualquer custo:
+
+- **Sem indício de par** (o GCPro nunca fez aquilo: integração nova, tela sem antecessora, regra que o card diz ser
+  nova): a triagem é curta — a busca no catálogo (barata, pega o "nome parecido" que ninguém lembrou) e a pergunta ao
+  testador bastam; não abra a legado. Saiu nada nos dois: `SEM PAR`, evidência "catálogo sem resultado para
+  '<termos>' + relato do testador".
+- **Com indício:** siga as fontes até a evidência; a legado no navegador só quando o catálogo e o testador não
+  resolvem.
+- **A correlação pode mudar depois.** Achou o par (ou viu que não era par) durante o teste? É a
+  `qa-funcionalidade-nova` que corrige a triagem, com o testador (seção "A correlação pode aparecer ou cair").
 
 Armadilhas:
 

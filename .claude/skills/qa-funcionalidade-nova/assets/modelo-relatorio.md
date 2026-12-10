@@ -28,6 +28,8 @@ lista com:
 - uma linha por item a confirmar pendente: "- Pendente de decisão: CONF-01 — título";
 - os PAD: "- Padrão do card 2078, cobrado neste card: PAD-01 — título";
 - o que ficou sem verificar, com o motivo: "- Não verificados: CEN-07, CEN-09 (sem pedido faturado na base)";
+- a correlação que ficou em aberto: "- Correlação com a legado não confirmada: <parte> (CEN-NN) — testada só pelo card";
+- a correlação que mudou durante a validação: "- Triagem corrigida: <parte>, SEM PAR → PARECIDA NA LEGADO";
 - no reteste, as corrigidas: "- Corrigidas da rodada anterior: r1 FAL-02, r1 DIV-01";
 - por último, a responsividade: "- Responsividade: <RESULTADO> — <contagem do conferir_responsividade.py>". -->
 

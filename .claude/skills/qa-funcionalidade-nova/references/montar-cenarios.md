@@ -35,6 +35,11 @@ inclusão, a impressão que não mostra o campo novo da tela.
 6. **Pares espelho** (abaixo).
 7. **QA anterior no card** (comentário com lista de ajustes): cada ajuste vira cenário, com fonte
    `Card (comentário dd/mm)`.
+8. **Correlação em aberto.** Cada parte que a triagem deixou `A CONFIRMAR` ganha um cenário na parte
+   "Correlação com a legado": `Conferir se a legado tem <a parte>`, fonte `Triagem (A CONFIRMAR)`, esperado com a
+   hipótese da triagem ("a legado não tem (hipótese)" ou "a legado tem, na tela X (hipótese)"). Ele fecha quando o
+   testador responder ou a legado for vista: `CONFORME` com "relato do testador" ou o print `PNN-legado-…`. Enquanto
+   ninguém responder, fica `NÃO VERIFICADO` — a dúvida sobre a legado não some calada num resultado CONFORME.
 
 ## Pares espelho
 

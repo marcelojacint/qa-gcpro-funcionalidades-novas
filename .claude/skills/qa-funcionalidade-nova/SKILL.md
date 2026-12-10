@@ -122,6 +122,8 @@ resumo, a partir da `triagem.md`:
 6. **Débito de cobertura:** dimensão com 3 ou mais rodadas sem medir (`evolucao/aprendizados.md`) que cai
    naturalmente no escopo deste card (ele grava, imprime, tem permissão…) — proponha absorvê-la nesta rodada, com os
    cenários que a medem. Não force dimensão que o card não toca.
+7. **Correlação em aberto:** parte que a triagem deixou `A CONFIRMAR` ganha o cenário "Conferir se a legado tem
+   <a parte>" (fonte `Triagem (A CONFIRMAR)`), que só fecha com a resposta do testador ou com a legado vista.
 
 Escreva na seção Cenários, uma tabela por parte (`### <parte>`), com o **Esperado escrito antes de executar**: um
 desfecho só, com o texto literal da tela quando houver. Cenário que grava leva "(grava)". Diga ao testador numa linha
@@ -195,6 +197,20 @@ sobrar cenário que dê para verificar agora.
   regra mal lida, instrumento que não media), não por defeito. A previsão errada costuma ser o achado mais valioso.
 - `triagem corrigida: <parte>, <de> → <para>, <por quê>` — também na `triagem.md`.
 
+**A correlação pode aparecer ou cair no meio da validação** — a triagem é a melhor leitura do começo, não uma
+certeza. Viu que a legado tem uma parte dada como `SEM PAR` (a mensagem é a mesma da tela antiga, o testador lembra
+de onde vem), ou que o par da triagem não era par? Mostre ao testador, com a evidência, e só com a confirmação dele:
+
+- **apareceu o par** (SEM PAR ou A CONFIRMAR → MESMA ou PARECIDA): atualize a parte na `triagem.md` (evidência, quem
+  confirmou) e, se a funcionalidade era NOVA, a Classificação e a linha "Correlação com a legado" do relatório para
+  MISTA; acrescente os cenários da legado daquela parte (montar-cenarios, item 3), com o par de prints legado ×
+  homolog. Daí em diante, desvio da legado nessa parte é DIV.
+- **o par caiu** (MESMA ou PARECIDA → SEM PAR): atualize a triagem (e a Classificação, se não sobrou parte com par:
+  NOVA); os cenários com fonte `Legado` daquela parte passam a ter a fonte que sobrar (card, padrão) ou saem, com uma
+  linha no Histórico; cada DIV dela é revista com o testador — vira FAL se o card ou um padrão diz o esperado, CONF se
+  ninguém diz.
+- Nos dois casos, `triagem corrigida:` no Histórico — é sinal para a manutenção afinar a triagem.
+
 **Leitura honesta:**
 
 - Veredito só com a ação feita e o resultado visto (print, leitura da página, relato do testador). Ler o código diz
@@ -237,8 +253,8 @@ tira a diferença da frente do dev. Recomende com critério (o que o usuário ga
 
 Quando o testador pedir, ou quando não sobrar cenário a verificar (aí proponha encerrar):
 
-1. **Pendências numa mensagem só:** as CONF sem decisão e os cenários NÃO VERIFICADO, com o motivo e o que faltaria
-   para testar. Espere a resposta.
+1. **Pendências numa mensagem só:** as CONF sem decisão, os cenários NÃO VERIFICADO (com o motivo e o que faltaria
+   para testar) e a correlação que ficou em aberto ("a legado tem <a parte>?"). Espere a resposta.
 2. **Responsividade:** chame a skill `qa-responsividade` na mesma pasta (`--pasta <rodada>`), no mesmo modo, para as
    telas que a funcionalidade criou ou mudou. Dispensada pelo testador: Histórico e "Responsividade: NÃO VERIFICADA"
    no Resumo.
