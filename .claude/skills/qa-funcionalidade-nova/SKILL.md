@@ -3,10 +3,11 @@ name: qa-funcionalidade-nova
 description: >-
   QA de funcionalidade nova do GCPro, sem comparação de tela com a legado (comparação de tela é da
   qa-paridade-legado, no qa-gcpro): a partir da triagem de correlação (qa-triagem-legado), monta os cenários —
-  critérios do card, padrões das telas novas e modelos de teste —, conduz o teste na homolog um passo por vez, com o
-  esperado escrito antes de cada passo, registra falhas (FAL), itens a confirmar (CONF), padronização (PAD) e
-  observações (OBS), chama a qa-responsividade no fim e gera o retorno ao dev no formato do comentário do Azure, numa pasta
-  versionada por card. Use SEMPRE que neste repositório houver validação de funcionalidade nova em andamento ou a
+  critérios do card, o que o dev entregou, padrões das telas novas e modelos de teste —, executa ela mesma os testes
+  na homolog (Playwright), com o esperado escrito antes de cada um; o que não conseguir testar vira passo a passo para
+  o testador, que devolve os prints. Registra falhas (FAL), itens a confirmar (CONF), padronização (PAD) e
+  observações (OBS), chama a qa-responsividade no fim, deixa os artefatos na pasta da rodada e publica no card do
+  Azure o comentário de resultado — aprovado ou não, com o detalhe da reprovação. Use SEMPRE que neste repositório houver validação de funcionalidade nova em andamento ou a
   abrir depois da triagem: montar ou revisar os cenários, mandar o próximo passo, analisar prints ou o que o
   testador relatou, registrar um achado, retestar um card que voltou do dev, retomar ou complementar uma
   validação, ou encerrar e gerar o relatório — mesmo sem usar essas palavras. Card sem triagem começa pela
@@ -29,6 +30,11 @@ O esperado de cada cenário vem de uma fonte, e a fonte decide o que um desvio v
 | **Modelo** | regra universal de um modelo de teste: sem erro do sistema, sem dado perdido, sem gravar inválido | `FAL` |
 | **Testador** | regra de negócio que o testador informou | `FAL` |
 | **Sem fonte** | ninguém diz como deve ser | `CONF` — nunca `FAL` |
+
+**Quem testa é o agente** *(Matheus Nascimento, dev sênior, 2026-12-10)*: "realizar os testes, baseado no que foi
+desenvolvido e postado em homologação"; "os testes que ela não conseguir realizar, ela cria o passo a passo e me
+manda, em seguida mando os prints". No fim, os artefatos ficam na pasta da rodada e o comentário vai para o card,
+"se houve ou não aprovação" — na reprovação, detalhado.
 
 **Falha precisa de fonte.** "Eu faria diferente" não é falha: sem fonte, é pergunta (CONF). Com fonte, é falha
 mesmo que pareça detalhe — e a fonte vai escrita no item, para o dev não discutir gosto.
@@ -91,12 +97,21 @@ Scripts: só biblioteca padrão do Python, rodados da raiz do repositório (`pyt
 4. **Achados conhecidos:** leia em `conhecimento/achados-conhecidos.md` as entradas da área do card. Se um reaparecer,
    é ocorrência do achado conhecido, não falha nova deste card.
 
-### Modo: prints ou navegador
+### Quem executa: o agente — e o passo a passo para o que ele não consegue
 
-Com o Playwright na sessão, pergunte como seguir: `prints` (o testador opera e manda prints) ou `navegador` (você
-opera a homolog). A legado não entra na validação. Sem Playwright, `prints`, sem perguntar. Antes da primeira ação no
-navegador, leia [references/navegador.md](references/navegador.md): o que a escolha autoriza, o que pede OK a cada vez, ambientes e
-login, como medir sem se enganar. **Nada de navegador, login ou chamada autenticada sem o OK do testador.**
+**Você executa os testes na homolog**, pelo Playwright. Pedir a validação de um card neste repositório é o OK para
+abrir, logar, navegar, ler a página e capturar as telas da funcionalidade na homolog; o que grava (Salvar, Aprovar,
+Excluir, Transmitir, Enviar…) continua pedindo o OK, de uma vez, pela tabela dos testes que gravam. Antes da primeira
+ação, leia [references/navegador.md](references/navegador.md): ambientes e login, o que pede OK, como medir sem se
+enganar. A legado não entra na validação.
+
+**O que você não consegue testar vira passo a passo para o testador**: celular físico, caixa de e-mail ou serviço de
+fora, usuário ou perfil que você não tem, julgamento que só a pessoa faz, teste que gravaria e não teve OK, tela que
+o Playwright não alcança. Mande **tudo junto, numa mensagem**, assim que souber (de preferência logo depois de montar
+os cenários, para o testador ir fazendo enquanto você testa o resto): um bloco de seis campos por teste (passo 3),
+numerados `M1`, `M2`…, cada um dizendo o cenário (`CEN-NN`) e o print que ele deve mandar. Os prints que voltam seguem
+o caminho abaixo, e a Evidência do cenário diz quem viu: `P07 (testador, M2)` × `P05 (agente)`. Sem Playwright na
+sessão, tudo vira passo a passo; e se o testador disser "eu mesmo testo", também.
 
 Prints que o testador manda (Win+Shift+S e Ctrl+V no chat, ou arrastados para `entrada/`):
 `python .claude/skills/qa-funcionalidade-nova/scripts/buscar_prints.py --desde "<AAAA-MM-DD HH:MM>"` (ou
@@ -112,7 +127,8 @@ resumo, a partir da `triagem.md`:
 
 1. **Discriminante primeiro** (`CEN-01`): algo que só existe com a entrega. Ausente na homolog → a entrega não
    chegou; o resto espera, e nada vira falha.
-2. **Um ou mais cenários por critério do card**, dividindo critério composto ("salva e envia e-mail" são dois).
+2. **Um ou mais cenários por critério do card e por coisa que o dev diz ter entregue** (o que foi desenvolvido e
+   postado em homologação), dividindo critério composto ("salva e envia e-mail" são dois).
 3. **Modelos de teste** de cada parte (`modelos-de-teste/`, indicados na triagem): os cenários que o card não
    escreveu mas que toda funcionalidade daquele tipo precisa (obrigatório, inválido, limite, permissão, persistência,
    impressão). Tire os que não se aplicam; não invente regra de negócio — sem fonte, o esperado é pergunta.
@@ -127,12 +143,14 @@ resumo, a partir da `triagem.md`:
 Escreva na seção Cenários, uma tabela por parte (`### <parte>`), com o **Esperado escrito antes de executar**: um
 desfecho só, com o texto literal da tela quando houver. Cenário que grava leva "(grava)". Diga ao testador numa linha
 o tamanho ("montei 22 cenários: 11 do card, 7 dos modelos, 4 dos padrões") e mostre a lista **uma vez**, curta (ID ·
-cenário · fonte), perguntando se falta algo que ele sabe do negócio — numa funcionalidade nova, ele é quem conhece o
-uso. Depois disso, siga.
+cenário · fonte · `manual` nos que irão no passo a passo), junto com a tabela dos testes que gravam (pedindo o OK) —
+e já comece pelos que não gravam, sem esperar: o testador acrescenta o que faltar do negócio quando ler.
 
-### 3. Executar na homolog, um passo por vez
+### 3. Executar na homolog
 
-Escolha o próximo passo que verifica mais cenários pendentes e passe ao testador **um passo por mensagem**:
+Execute os cenários pelo Playwright, na ordem que verifica mais com menos navegação (o discriminante primeiro). Antes
+de cada leva, uma linha do que vai fazer; depois, o resultado de cada cenário gravado no relatório. O bloco abaixo é o
+formato de cada teste do **passo a passo** que vai para o testador:
 
 ```
 Link:            <URL da tela, ou "a mesma aba">
@@ -147,17 +165,17 @@ O que ignorar:   <o que é livre (layout) ou já está registrado (FAL-NN, AC-NN
 
 - O esperado sai **antes** do teste, sempre: escrito depois, qualquer tela vira "esperada". Errar a previsão é
   informação — corrige a premissa ou mostra que o teste não media o que se pensava.
-- Próximo passo só depois do resultado do atual (print ou relato). Se o testador fez outra coisa, aproveite e repita
-  no passo seguinte o que faltou.
+- No passo a passo, um teste que depende de outro diz isso ("faça depois do M1"). Se o testador fez outra coisa,
+  aproveite o que veio e peça de novo só o que faltou.
 - Passo que grava diz isso, com o registro de teste (prefixo `QA`) e como desfazer. Legado e homolog usam o mesmo
   banco: o que se grava na homolog aparece também na legado.
 - Ação destrutiva (excluir, cancelar, estornar) só num registro criado para o teste, nunca na massa de outro uso.
 - Linhas curtas, quebradas com recuo.
 
-No modo navegador, quem executa é você: o bloco diz o que vai fazer, e o que grava espera o OK (tabela "Testes que
-gravam" de `references/navegador.md`).
+O que grava espera o OK (tabela "Testes que gravam" de `references/navegador.md`); enquanto isso, siga com o resto.
 
-**Achou? Pare e mostre — um por mensagem**, com a imagem já montada e aberta, e espere a decisão:
+**Achou? Monte o achado e siga testando; no fim da leva, mostre um por mensagem**, com a imagem já montada e aberta, e
+espere a decisão de cada um:
 
 ```
 Achado <N>: <título curto>
@@ -183,9 +201,9 @@ Prints:    <imagem do achado aberta> · <print da homolog> · <print do padrão,
 - **Achado que não é deste card** (defeito em outra tela, que já existia antes da entrega): mostre ao testador e,
   com o OK, registre em `conhecimento/achados-conhecidos.md` (AC-NN). Não vai para o relatório do card.
 
-**Avançar.** Depois de cada passo, grave o relatório e responda curto: o resultado ("Bate com o esperado: … —
-P05 salvo"), o progresso ("14 de 22 cenários verificados") e "Próximo passo (N):" com o bloco. Repita até não
-sobrar cenário que dê para verificar agora.
+**Avançar.** Grave o relatório a cada cenário. No fim de cada leva, responda curto: o progresso ("14 de 22 cenários
+verificados — 11 pelo agente, 3 do passo a passo"), os achados (um por mensagem) e o que ainda espera (o OK dos que
+gravam, os prints do passo a passo). Repita até não sobrar cenário que dê para verificar agora.
 
 **Anotar para aprender, sem interromper.** Uma linha no Histórico, na hora:
 
@@ -249,7 +267,8 @@ tira a diferença da frente do dev. Recomende com critério (o que o usuário ga
 Quando o testador pedir, ou quando não sobrar cenário a verificar (aí proponha encerrar):
 
 1. **Pendências numa mensagem só:** as CONF sem decisão, os cenários NÃO VERIFICADO (com o motivo e o que faltaria
-   para testar) e a correlação que ficou em aberto ("a legado tem <a parte>?"). Espere a resposta.
+   para testar), os testes do passo a passo sem prints e a correlação que ficou em aberto ("a legado tem <a
+   parte>?"). Espere a resposta.
 2. **Responsividade:** chame a skill `qa-responsividade` na mesma pasta (`--pasta <rodada>`), no mesmo modo, para as
    telas que a funcionalidade criou ou mudou. Dispensada pelo testador: Histórico e "Responsividade: NÃO VERIFICADA"
    no Resumo.
@@ -266,12 +285,18 @@ Quando o testador pedir, ou quando não sobrar cenário a verificar (aí proponh
    próximo card da mesma área mais rápidos. Cenário que se mostrou útil e não estava em nenhum modelo vira `atrito:`
    no Histórico (categoria MODELO): o modelo só muda pela `qa-manutencao`.
 7. **Histórico** com a data e o resultado; **conferir de novo** até sair sem erro.
-8. **Retorno ao dev** — o mesmo formato e a mesma entrega do qa-gcpro, detalhados em
-   [references/entrega-dev.md](references/entrega-dev.md): `gerar_relatorio_dev.py` (com `--dev` do responsável no
-   card e `--ordem` na ordem de uso), revisão do `relatorio-dev.md` em frases corridas, `checklist-dev.json`, página
-   de correções publicada pelo Artifact (`gerar_pagina_dev.py`) e `preparar_entrega_dev.py --abrir` (cabe ou não num
-   comentário de 1 MB; partes; PDF como plano B). Nenhum link do Claude vai para o Azure.
-9. **Aprendizado da rodada** (`evolucao/README.md`) — depois do retorno ao dev pronto, nunca antes:
+8. **Artefatos** — o mesmo formato do qa-gcpro, detalhado em [references/entrega-dev.md](references/entrega-dev.md):
+   `gerar_relatorio_dev.py` (com `--dev` do responsável no card e `--ordem` na ordem de uso), revisão do
+   `relatorio-dev.md` em frases corridas, `checklist-dev.json`, página de correções (`gerar_pagina_dev.py`) e
+   `preparar_entrega_dev.py --sempre-pdf`, que deixa **sempre** o PDF `card-<N>-<data>-R<rodada>.pdf` com os prints.
+9. **Publicar no card** *(Matheus Nascimento, 2026-12-10)*: `comentario_card.py <relatorio.md>` grava o
+   `comentario-card.md` — o resultado na primeira linha (APROVADO, REPROVADO ou INCONCLUSIVO, somando a
+   responsividade) e, na reprovação, cada item detalhado — e você o publica com o MCP (`wit_work_item_comment_write`,
+   `action: add`, projeto `GCPro`, `format: Markdown`, o texto do arquivo). Grave no Histórico o id do comentário. O
+   MCP só publica texto: no lugar dos prints vai a referência ao PDF, e o testador anexa o PDF ao card (diga isso na
+   resposta final). Corrigir depois: `action: update` no mesmo id, nunca um comentário novo. No Azure, só esse
+   comentário — nada de campo, coluna, vínculo ou link do Claude.
+10. **Aprendizado da rodada** (`evolucao/README.md`) — depois do retorno ao dev pronto, nunca antes:
    1. **Métricas:** uma linha em `evolucao/metricas.md` (colunas descritas lá), com os "Achados por origem" (de qual
       tipo de cenário saiu cada FAL: card, modelo — com o código do cenário —, padrão, testador), a triagem
       (confirmada ou corrigida), as previsões erradas e as dimensões não medidas.
@@ -286,14 +311,15 @@ Quando o testador pedir, ou quando não sobrar cenário a verificar (aí proponh
       critério de promoção com esta rodada — só a proposta; aplicar é da `qa-manutencao`.
    5. **Manutenção devida?** `python .claude/skills/qa-manutencao/scripts/manutencao_devida.py` — leve a saída, em
       uma ou poucas linhas, para a resposta final.
-10. **Git:** mostre o que vai no commit (pasta da rodada + o que você mudou em `conhecimento/`, `modelos-de-teste/` e
+11. **Git:** mostre o que vai no commit (pasta da rodada + o que você mudou em `conhecimento/`, `modelos-de-teste/` e
     `evolucao/`) e pergunte se pode commitar e subir. Com o OK: `git add` só desses caminhos;
     `git commit -m "qa(<card>): funcionalidade <nome> r<N> — <RESULTADO>"`; `git pull --rebase`; `git push`. Conflito
     em `evolucao/` ou `conhecimento/` (outro testador encerrou junto): mantenha as duas linhas; `CAND-NNN` repetido —
     renumere o seu antes do push.
-11. **Resposta final:** resultado e contagem, o link da página de correções (quantas partes e como colar), se cabe
-    num comentário, uma linha por FAL, o resultado da responsividade, o que ficou pendente, os candidatos
-    gravados e a linha "Manutenção: …" do passo 9. Feche o navegador, se foi usado.
+12. **Resposta final:** resultado e contagem, o id do comentário publicado no card e o PDF a anexar, os artefatos da
+    pasta da rodada, uma linha por FAL, o que o agente testou e o que veio do passo a passo, o resultado da
+    responsividade, o que ficou pendente, os candidatos gravados e a linha "Manutenção: …" do passo 10. Feche o
+    navegador.
 
 ## Escrita do relatório
 

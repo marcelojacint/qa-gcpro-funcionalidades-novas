@@ -43,8 +43,11 @@ Azure.** Card aprovado: a página do `preparar_entrega_dev.py` (passo 4), que le
 ## 4. Cabe num comentário?
 
 ```
-python .claude/skills/qa-funcionalidade-nova/scripts/preparar_entrega_dev.py <relatorio.md> --abrir
+python .claude/skills/qa-funcionalidade-nova/scripts/preparar_entrega_dev.py <relatorio.md> --sempre-pdf
 ```
+
+Rode sempre com `--sempre-pdf`: o PDF `card-<N>-<aaaammdd>-R<rodada>.pdf`, com os prints, é artefato de toda rodada
+reprovada ou inconclusiva — é ele que leva os prints ao card (passo 5).
 
 O Azure recusa comentário acima de 1 MB, e os prints colados contam no tamanho; print colado acima de ~64 KB em
 base64 chega vazio, sem aviso (os scripts reduzem e avisam — leia os avisos antes de publicar).
@@ -53,8 +56,30 @@ base64 chega vazio, sem aviso (os scripts reduzem e avisam — leia os avisos an
   colar num comentário só.
 - **Não cabe:** o script grava `relatorio-dev-parte1.md`, `parte2.md`…; o testador cola cada parte num comentário
   novo, **da última para a primeira** (o Azure mostra o mais novo em cima). Diga quantas partes saíram.
-- **Plano B** (ou `--sempre-pdf`): o PDF `card-<N>-<aaaammdd>-R<rodada>.pdf` e o comentário curto, mostrado na
-  conversa num bloco pronto para copiar.
+- **Plano B:** o PDF `card-<N>-<aaaammdd>-R<rodada>.pdf` e o comentário curto, mostrado na conversa num bloco pronto
+  para copiar.
 
-O testador refaz a menção "@" pela lista do Azure (colada como texto, ela não notifica). **Quem publica no card é o
-testador** — o Claude não escreve no Azure.
+A página e as partes continuam servindo a quem quiser colar com os prints embutidos; o comentário de resultado o
+agente publica (passo 5).
+
+## 5. Publicar o resultado no card *(Matheus Nascimento, dev sênior, 2026-12-10)*
+
+"No final gostaria de ter os artefatos e subir o comentário no card se houve ou não aprovação. Se houve reprovação,
+ela vai detalhar no comentário."
+
+```
+python .claude/skills/qa-funcionalidade-nova/scripts/comentario_card.py <relatorio.md>
+```
+
+Ele grava `comentario-card.md`: a primeira linha com o resultado — **APROVADO**, **REPROVADO** ou **INCONCLUSIVO**,
+somando a responsividade (o card volta se qualquer uma sair NÃO CONFORME) — e, abaixo, o `relatorio-dev.md` revisado
+(na reprovação, cada item com onde, como reproduzir, esperado e observado). Publique o texto com o MCP:
+`wit_work_item_comment_write`, `action: add`, `workItemId: <card>`, `project: GCPro`, `format: Markdown`.
+
+- **Uma vez por rodada**, com o relatório ENCERRADO e o conferidor sem erro. Grave no Histórico o id que o MCP
+  devolver ("comentário de resultado publicado no card: id NNN"). Precisou corrigir? `action: update` no mesmo id.
+- **Os prints não sobem pelo MCP** (ele publica só texto, e esta máquina não tem a CLI do Azure para enviar anexos): no
+  comentário, cada print vira a referência ao PDF. Diga ao testador, na resposta final, para anexar o PDF ao card.
+- O "@" vai como texto e não notifica: diga ao testador para refazer a menção pela lista do Azure, se quiser avisar o
+  dev.
+- No Azure, **só esse comentário**: nada de mudar campo, coluna, vínculo ou estado do card, e nenhum link do Claude.

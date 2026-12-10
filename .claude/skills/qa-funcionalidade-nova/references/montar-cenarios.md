@@ -27,9 +27,12 @@ inclusão, a impressão que não mostra o campo novo da tela.
 4. **Transversal das telas novas** (`modelos-de-teste/transversal-telas-novas.md`) para toda parte com tela. Fonte
    `Padrão (<decisão>)`.
 5. **Pares espelho** (abaixo).
-6. **QA anterior no card** (comentário com lista de ajustes): cada ajuste vira cenário, com fonte
+6. **O que o dev entregou** — o comentário de entrega na triagem: cada coisa que ele diz ter feito vira cenário
+   (fonte `Card (comentário do dev dd/mm)`), e o que ele diz ter mexido além do card ganha o cenário de que o
+   vizinho continua funcionando (fonte `Modelo`).
+7. **QA anterior no card** (comentário com lista de ajustes): cada ajuste vira cenário, com fonte
    `Card (comentário dd/mm)`.
-7. **Correlação em aberto.** Cada parte que a triagem deixou `A CONFIRMAR` ganha um cenário na parte
+8. **Correlação em aberto.** Cada parte que a triagem deixou `A CONFIRMAR` ganha um cenário na parte
    "Correlação com a legado": `Conferir se a legado tem <a parte>`, fonte `Triagem (A CONFIRMAR)`, esperado com a
    hipótese da triagem ("a legado não tem (hipótese)" ou "é a tela X da legado (hipótese)"). Ele só pergunta se há
    correlação — não compara nada — e fecha quando o testador responder ou a legado for vista: `CONFORME` com

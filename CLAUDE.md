@@ -18,6 +18,9 @@ parte. O par dele é o `qa-gcpro`, que cuida da paridade (tela nova que substitu
   começar; commit só dos próprios arquivos; nunca force-push.
 - Antes de qualquer ação, `git fetch`: se a `main` local estiver atrás do remoto, avise o testador primeiro (quantos
   commits e de quem) e sincronize antes de seguir.
-- Nenhum teste nos ambientes do GCPro (navegador, login, chamada autenticada) sem o OK explícito do testador. Nada é
-  escrito no Azure DevOps: o card se lê; quem publica o retorno ao dev é o testador.
+- Quem testa é o agente, na homolog *(Matheus Nascimento, dev sênior)*: pedir a validação de um card é o OK para
+  operar as telas dele; o que grava pede OK; o que o agente não consegue vira passo a passo para o testador, que
+  devolve os prints. Fora de uma validação pedida, nenhum teste nos ambientes do GCPro.
+- No Azure DevOps o card se lê; a única escrita é o comentário de resultado no fim da rodada (aprovado ou não, com o
+  detalhe da reprovação), publicado pelo agente. Nada de campo, coluna, vínculo ou link do Claude.
 - Escreva em português, com acentos.

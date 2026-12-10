@@ -72,9 +72,12 @@ O script cria `validacoes/<card>-<funcionalidade>/r<N>-<data>-<testador>/` com a
 
 Azure DevOps, org `SMNTECNOLOGIA`, projeto `GCPro`, pelo MCP `azure-devops` (`wit_work_item`, ação `get`, com
 `System.WorkItemType`, `System.Title`, `System.BoardColumn`, `System.Description`, critérios de aceite e
-`System.AssignedTo`; numa segunda chamada, `expand=Relations` para pai e filhos; os comentários). **Nunca
-escreva no Azure**: nem comentário, nem campo, nem vínculo. Sem o MCP, peça ao testador para colar descrição,
+`System.AssignedTo`; numa segunda chamada, `expand=Relations` para pai e filhos; os comentários). A triagem só lê o
+Azure; o único texto que vai para lá é o comentário de resultado, no encerramento da `qa-funcionalidade-nova`. Sem o MCP, peça ao testador para colar descrição,
 critérios e o comentário de entrega do dev.
+
+Os testes partem do **que foi desenvolvido e postado em homologação** *(Matheus Nascimento, 2026-12-10)*: o
+comentário de entrega do dev (o que ele diz ter feito) entra inteiro, ao lado dos critérios.
 
 Na `triagem.md`, seção "O card": critérios de aceite **colados na íntegra e numerados** (critério composto se
 divide depois, nos cenários — resumir aqui apaga o detalhe), o relato do dev, o que o card exclui e o responsável
@@ -183,7 +186,9 @@ Confirma a classificação?
 ```
 
 Só depois da resposta: grave a `triagem.md` (classificação, rota, quem confirmou e quando, a decisão no
-Histórico). Correção do testador ("isso é a tela Y da legado") é evidência: registre com "relato do testador".
+Histórico). Exceção, para o agente seguir testando sozinho: **NOVA sem parte A CONFIRMAR** não espera — mostre a
+triagem e siga para os testes na mesma mensagem ("se algo estiver errado, me diga"); a confirmação fica como "não
+contestada" no cabeçalho. Correção do testador ("isso é a tela Y da legado") é evidência: registre com "relato do testador".
 
 ## 7. Entregar
 

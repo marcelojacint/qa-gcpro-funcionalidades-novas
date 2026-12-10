@@ -42,6 +42,17 @@ do qa-gcpro.
   *(marcelojacint, 2026-12-10 — "nessa skill não existe comparação de tela com legado, apenas se a correlação"; "se for
   comparação de tela a skill apropriada já está pronta". Substitui a decisão do mesmo dia "Correlação parcial se
   confere aqui, numa validação só", que comparava as partes com par na legado dentro desta skill.)*
+- **O agente testa; o que ele não consegue vira passo a passo; no fim, artefatos e comentário no card.** Os testes
+  partem do que foi desenvolvido e postado em homologação (critérios do card e comentário de entrega do dev) e são
+  executados pelo agente na homolog — pedir a validação é o OK para operar as telas do card; o que grava continua
+  pedindo OK. O que ele não consegue testar vai para o testador num passo a passo, tudo junto, e os prints voltam. No
+  fim, os artefatos ficam na pasta da rodada (relatório, relatório do dev, PDF com os prints) e o agente publica no
+  card o comentário de resultado — APROVADO, REPROVADO ou INCONCLUSIVO —, detalhado na reprovação; é a única escrita
+  no Azure. *(Matheus Nascimento, dev sênior, 2026-12-10, via marcelojacint: "Gostaria que ela realizasse os testes
+  pra mim, baseado no que foi desenvolvido e postado em homologação"; "Os testes que ela não conseguir realizar ela
+  cria o passo a passo e me manda, em seguida mando os prints"; "No final gostaria de ter os artefatos e subir o
+  comentário no card se houve ou não aprovação. Se houve reprovação, ela vai detalhar no comentário". Substitui, aqui,
+  o "testador opera, um passo por mensagem" e o "nada é escrito no Azure" herdados do qa-gcpro.)*
 - **Repositório do time, skills no próprio repositório.** As skills ficam em `.claude/skills/` e as decisões aqui:
   quem clona recebe tudo. O que vale para o time não fica só na memória de uma máquina. *(marcelojacint, 2026-12-10,
   criação do repositório)*

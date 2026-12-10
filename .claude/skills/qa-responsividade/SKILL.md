@@ -100,11 +100,12 @@ Na dúvida entre problema e ajuste visual (os dois voltam o card), pergunte: **o
 visual. Não, ou só com esforço → problema. A medição (`medir.js`) acha o que sai da tela; o acabamento só se vê
 no print — olhe os dois.
 
-## 4. Conferir, um passo e um achado por vez
+## 4. Conferir — o agente mede; o resto vai no passo a passo
 
-É o mesmo jeito da validação (passo 3 da `qa-funcionalidade-nova`): **um passo por mensagem**, no bloco Link /
-Acesso / Quem faz / O que fazer / Saída esperada / Saída com erro / O que ignorar, cada ação por extenso. No
-modo prints, o passo diz ao testador como pôr o tamanho: F12 → Ctrl+Shift+M (modo dispositivo) → no topo,
+É o mesmo jeito da validação (passo 3 da `qa-funcionalidade-nova`): **você mede** os estados e tamanhos pelo
+Playwright (`medir.js` e o print de cada um); o que você não consegue (celular físico, um julgamento que só a pessoa
+faz) vai para o testador no **passo a passo, tudo junto**, no bloco Link / Acesso / O que fazer / Saída esperada /
+Saída com erro / O que ignorar, cada ação por extenso. Sem Playwright, o passo diz ao testador como pôr o tamanho: F12 → Ctrl+Shift+M (modo dispositivo) → no topo,
 "Dimensões: Responsivo" → digitar a largura e a altura (para 1366×768 também serve o zoom em 140% numa tela
 1920) — e pede os prints de um estado nos três tamanhos. Sem medir, peça também o que o print não mostra:
 "role para o lado dentro do modal — a lixeira aparece? dá para clicar?".
@@ -171,7 +172,7 @@ vizinho.
    itens no `relatorio-dev.md` — RESP como "Responsividade NN", VIS como "Ajuste visual NN", depois das
    observações. O card volta se a funcionalidade **ou** a responsividade sair NÃO CONFORME.
    **Sozinha** (sem `relatorio.md` na pasta), gere o relatório do dev direto deste arquivo e entregue como a
-   `qa-funcionalidade-nova` entrega (encerramento dela, passos 8 a 11):
+   `qa-funcionalidade-nova` entrega (encerramento dela, passos 8 a 12):
    `python .claude/skills/qa-funcionalidade-nova/scripts/gerar_relatorio_dev.py <pasta>/responsividade.md --dev "<responsável pelo card>"`
 6. **Navegador:** volte a janela para 1920×1080. Sozinha, feche o navegador no fim; chamada pela validação, quem
    fecha é ela.

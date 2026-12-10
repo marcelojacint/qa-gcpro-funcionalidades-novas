@@ -10,12 +10,13 @@ para quem faz paridade.
 
 ## Quando e com que autorização
 
-- **Nada sem o OK do testador.** Abrir navegador, logar, navegar, ler a página ou capturar a tela só depois de ele
-  escolher o modo `navegador` nesta validação (ou autorizar a olhada na legado, na triagem) (ou pedir "verificação"/"varredura"). Ter as
-  credenciais não é autorização. Fora disso, proponha o teste (o quê, em qual ambiente, o que pode gravar) e espere.
+- **Pedir a validação de um card é o OK para testar a homolog** *(Matheus Nascimento, 2026-12-10: "realizasse os testes
+  pra mim")*: abrir, logar, navegar, ler a página e capturar as telas da funcionalidade. Fora de uma validação pedida,
+  nada: ter as credenciais não é autorização. A legado só se abre na triagem, com OK à parte.
 - **O teste começa pelo card.** O navegador vai direto às telas da funcionalidade; nada de explorar outras telas.
-- **Modos:** `prints` (o testador opera e manda os prints) ou `navegador` (o Claude opera a homolog). Na triagem,
-  com OK à parte, o Claude pode abrir a legado só para ver se ela tem aquilo e onde (print `TNN-legado-…`).
+- **Quem executa é o Claude**, na homolog. O que ele não consegue vai para o testador num passo a passo, e os
+  prints voltam; "eu mesmo testo" passa tudo para o passo a passo. Na triagem, com OK à parte, o Claude pode abrir a
+  legado só para ver se ela tem aquilo e onde (print `TNN-legado-…`).
 - **Ação que pode gravar precisa de OK a cada vez:** Salvar, Excluir, Importar, Aprovar, Finalizar, Faturar,
   Transmitir, Cancelar, Enviar — tudo o que muda dado ou dispara algo para fora (e-mail, SEFAZ, marketplace). Diga o
   que vai fazer, em qual ambiente e com qual registro, e espere. Registre no Histórico o que ficou criado ou
