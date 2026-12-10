@@ -1,0 +1,18 @@
+# qa-gcpro-funcionalidades
+
+Repositório do time de QA do GCPro para **funcionalidades novas** — o que não existia na legado, ou só existia em
+parte. O par dele é o `qa-gcpro`, que cuida da paridade (tela nova que substitui uma tela da legado).
+
+- Todo card começa pela `qa-triagem-legado` (`.claude/skills/`): ela procura o par de cada parte na legado e
+  classifica o card como PARIDADE (vai para o qa-gcpro, `qa-paridade-legado`), MISTA ou NOVA. MISTA e NOVA seguem na
+  `qa-funcionalidade-nova`, que no encerramento chama a `qa-responsividade`. Skills pessoais de QA de outros
+  projetos que alguém tenha instaladas (ex.: `montar-qa`, `qa-guiado-relatorio`) não se aplicam aqui.
+- O `qa-gcpro` fica clonado ao lado (`../qa-gcpro`, ou `QA_GCPRO_DIR`) e é **só leitura** daqui: catálogo da legado
+  (`padroes-legado/`) e decisões do time sobre as telas novas.
+- Mais de uma pessoa usa este repositório: cada um mexe só na própria pasta em `validacoes/`; `git pull` antes de
+  começar; commit só dos próprios arquivos; nunca force-push.
+- Antes de qualquer ação, `git fetch`: se a `main` local estiver atrás do remoto, avise o testador primeiro (quantos
+  commits e de quem) e sincronize antes de seguir.
+- Nenhum teste nos ambientes do GCPro (navegador, login, chamada autenticada) sem o OK explícito do testador. Nada é
+  escrito no Azure DevOps: o card se lê; quem publica o retorno ao dev é o testador.
+- Escreva em português, com acentos.

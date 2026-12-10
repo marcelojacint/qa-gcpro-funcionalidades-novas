@@ -1,0 +1,15 @@
+# Caixa de entrada de prints: cada um arrasta os seus aqui, a skill move para a validação.
+entrada/*
+!entrada/.gitkeep
+
+# Configuração pessoal do Claude Code
+.claude/settings.local.json
+
+# Logs e capturas de página do Playwright MCP (o que vira evidência vai para prints/ da validação)
+.playwright-mcp/
+
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+desktop.ini
