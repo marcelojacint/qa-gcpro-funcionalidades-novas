@@ -1,0 +1,55 @@
+# Conhecimento promovido e terreno do GCPro
+
+Ler no início de toda validação (triagem e funcionalidade), antes de montar os cenários. Este arquivo não recebe
+observação direta de uma rodada: regra e terreno entram aqui pela manutenção (`qa-manutencao`), com proveniência. A
+exceção é o **Débito de cobertura**, que o encerramento de cada rodada atualiza.
+
+Cada regra e cada fato de terreno carrega `depende-de:` — o mecanismo do GCPro que o sustenta. Quando o mecanismo
+mudar, `grep "depende-de: <mecanismo>"` lista o que revalidar. Vocabulário fechado (acrescentar só na manutenção):
+`ambientes` (URLs, login), `mesmo-banco` (legado e homolog na mesma base), `legado-rede` (a legado só abre na rede do
+trabalho ou na VM), `componentes-homolog` (aviso, confirmação, grid, paginação da tela nova), `catalogo-qa-gcpro`
+(estrutura do `padroes-legado/`), `azure-devops`, `playwright`, `integracoes-externas` (SEFAZ, marketplace, e-mail),
+`comunicacao` (a forma de falar com o testador e com o dev).
+
+## Gatilhos de revalidação em bloco
+
+- **Troca de endereço ou de login dos ambientes** → revalidar `depende-de: ambientes` (e a tabela do `navegador.md`).
+- **Legado desligada, aposentada ou movida para fora da rede** → toda entrada `depende-de: legado-rede` e o passo 5.4
+  da triagem; sem legado, a parte PARECIDA passa a depender só do catálogo e dos prints antigos do mesmo card.
+- **Bancos separados entre legado e homolog** → `depende-de: mesmo-banco` (o "mesmo registro nas duas" deixa de valer).
+- **Componente novo de aviso, confirmação ou grid nas telas novas** → `depende-de: componentes-homolog` e os
+  "Tropeços conhecidos" do `navegador.md`.
+- **Reorganização do `padroes-legado/` no qa-gcpro** → `depende-de: catalogo-qa-gcpro` e o `buscar_par_legado.py`.
+
+## Regras promovidas
+
+Regras que ainda não couberam no corpo de uma skill ou de um modelo (a promoção prefere sempre o texto da skill ou
+do modelo). Formato: a regra em uma ou duas frases, `depende-de:` e a proveniência.
+
+Nenhuma até agora.
+
+## Terreno do GCPro
+
+Fatos do ambiente que valem para as funcionalidades novas e não estão em outro arquivo. O terreno operacional do
+navegador (login, avisos, PDF, sessão que cai, relatório pesado) está em
+`.claude/skills/qa-funcionalidade-nova/references/navegador.md`, herdado do qa-gcpro — não repetir aqui.
+
+Nenhum fato próprio até agora.
+
+## Débito de cobertura
+
+Dimensões que ficaram **não medidas** em rodadas consecutivas que as tocavam. O encerramento de cada rodada
+atualiza o contador: soma 1 na dimensão que o card tocava e ficou sem medir, zera a que foi medida, e deixa como
+está (n/a) a que o card não toca. Ao chegar a 3, a síntese do encerramento a nomeia para o testador decidir quando
+quitar; a montagem dos cenários seguinte propõe absorvê-la se cair no escopo do card.
+
+| Dimensão | Conta quando o card… | Rodadas sem medir | Última atualização |
+|---|---|---|---|
+| Controle negativo de permissão (usuário sem a permissão) | tem ação restrita a perfil | 0 | — |
+| Persistência reaberta (reabrir e conferir campo a campo) | grava | 0 | — |
+| Resultado igual ao da legado com o mesmo registro | tem parte PARECIDA NA LEGADO | 0 | — |
+| Impressão lida em todas as páginas | gera PDF | 0 | — |
+| Responsividade (1366, tablet, celular) | tem tela nova ou mudada | 0 | — |
+| Celular físico (não emulado) | tem tela que o usuário usa no celular | 0 | — |
+| Integração externa real (SEFAZ de homologação, sandbox) | envia algo para fora | 0 | — |
+| Volume (lista longa, documento com várias páginas, arquivo grande) | lista, imprime ou importa | 0 | — |
