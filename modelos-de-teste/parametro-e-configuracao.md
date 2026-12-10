@@ -17,7 +17,7 @@ dois lados: a tela do parâmetro e **o efeito dele onde ele age**.
 | P01 | A tela do parâmetro: rótulo, opções, valor padrão, ajuda | como o card pede | Card |
 | P02 | Salvar o parâmetro e reabrir (grava) | o valor ficou | Modelo |
 | P03 | Cada valor do parâmetro e o efeito na tela onde age | o comportamento do card para cada valor | Card |
-| P04 | Parâmetro desligado (ou vazio) | a tela age como antes da funcionalidade | Card / Legado |
+| P04 | Parâmetro desligado (ou vazio) | a tela age como antes da funcionalidade | Card |
 | P05 | Registro que já existia antes de ligar o parâmetro | o card diz se muda ou não; sem dizer, CONF | Card / Sem fonte |
 | P06 | Outra unidade de negócio (ou empresa) com o parâmetro diferente | cada uma segue o seu | Card |
 | P07 | Trocar o parâmetro com a tela de destino aberta | o efeito vale a partir de quando o card diz (na hora, ao reabrir, no próximo login) | Card / Sem fonte |

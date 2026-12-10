@@ -1,7 +1,8 @@
 # Montar os cenários de uma funcionalidade nova
 
 Ler antes da primeira montagem da conversa. A matéria-prima é a `triagem.md` da rodada: os critérios do card,
-as partes com a correlação de cada uma e os modelos de teste indicados.
+as partes novas e os modelos de teste indicados. As partes que a triagem deu como troca de tela não entram: são da
+`qa-paridade-legado`, no qa-gcpro. Nenhum cenário compara com a legado.
 
 ## Por que tanto cuidado aqui
 
@@ -18,28 +19,22 @@ inclusão, a impressão que não mostra o campo novo da tela.
 2. **Critérios do card.** Um cenário por afirmação verificável. Critério composto se divide: "ao aprovar, o
    pedido muda para Aprovado e o vendedor recebe e-mail" são dois cenários, porque podem dar resultados
    diferentes. A fonte é `Card (crit. N)`; a descrição sem critério numerado vira `Card (descrição)`.
-3. **Partes com par na legado** (MESMA ou PARECIDA). Inventário só do que a parte toca, com o esperado tirado da
-   legado — o que existe, rótulo (só o sentido), formato na exibição e ao digitar, obrigatório, valor padrão, opções
-   da lista, tamanho máximo, editável, mensagens e validações, o que cada ação faz. O roteiro completo por tipo de
-   elemento está no `references/checklist-paridade.md` da `qa-paridade-legado`, no qa-gcpro. Fonte `Legado (<tela>)`.
-   - **PARECIDA NA LEGADO:** o cenário compara o **resultado** com o mesmo registro nas duas — o total, a comissão,
-     a quantidade em estoque, o documento gerado. Caminho e tela são livres. Bases iguais (legado e homolog usam o
-     mesmo banco) permitem comparar valor, não só formato: use o mesmo registro e a mesma data.
-4. **Modelos de teste** (`modelos-de-teste/<tipo>.md`) de cada parte. Copie os cenários que se aplicam, adaptando
+3. **Modelos de teste** (`modelos-de-teste/<tipo>.md`) de cada parte. Copie os cenários que se aplicam, adaptando
    ao caso concreto (o campo, o registro, a mensagem). Fonte `Modelo (<arquivo>)` quando o esperado é a regra
    universal do modelo (sem erro do sistema, sem dado perdido, não grava inválido); quando o modelo só diz "conferir
-   o que acontece", o esperado vem do card, da legado ou do padrão — sem nenhum dos três, o cenário fica com
-   `Sem fonte` e qualquer comportamento estranho vira CONF.
-5. **Transversal das telas novas** (`modelos-de-teste/transversal-telas-novas.md`) para toda parte com tela. Fonte
+   o que acontece", o esperado vem do card ou do padrão — sem nenhum dos dois, o cenário fica com `Sem fonte` e
+   qualquer comportamento estranho vira CONF.
+4. **Transversal das telas novas** (`modelos-de-teste/transversal-telas-novas.md`) para toda parte com tela. Fonte
    `Padrão (<decisão>)`.
-6. **Pares espelho** (abaixo).
-7. **QA anterior no card** (comentário com lista de ajustes): cada ajuste vira cenário, com fonte
+5. **Pares espelho** (abaixo).
+6. **QA anterior no card** (comentário com lista de ajustes): cada ajuste vira cenário, com fonte
    `Card (comentário dd/mm)`.
-8. **Correlação em aberto.** Cada parte que a triagem deixou `A CONFIRMAR` ganha um cenário na parte
+7. **Correlação em aberto.** Cada parte que a triagem deixou `A CONFIRMAR` ganha um cenário na parte
    "Correlação com a legado": `Conferir se a legado tem <a parte>`, fonte `Triagem (A CONFIRMAR)`, esperado com a
-   hipótese da triagem ("a legado não tem (hipótese)" ou "a legado tem, na tela X (hipótese)"). Ele fecha quando o
-   testador responder ou a legado for vista: `CONFORME` com "relato do testador" ou o print `PNN-legado-…`. Enquanto
-   ninguém responder, fica `NÃO VERIFICADO` — a dúvida sobre a legado não some calada num resultado CONFORME.
+   hipótese da triagem ("a legado não tem (hipótese)" ou "é a tela X da legado (hipótese)"). Ele só pergunta se há
+   correlação — não compara nada — e fecha quando o testador responder ou a legado for vista: `CONFORME` com
+   "relato do testador" ou o print `T01-legado-…`. Se a resposta for "é troca de tela", a parte sai daqui para a
+   `qa-paridade-legado`. Enquanto ninguém responder, fica `NÃO VERIFICADO` — a dúvida não some calada num CONFORME.
 
 ## Pares espelho
 
@@ -80,11 +75,11 @@ autorizada). Descobrir no meio do teste custa uma interrupção; antes, quinze m
 |---|---|
 | ID | `CEN-NN`, em sequência; não muda entre rodadas |
 | Cenário | a ação, curta, com o elemento entre aspas: `"SALVAR" sem "Vendedor" (grava)` |
-| Fonte | `Card (crit. 3)` · `Card (descrição)` · `Card (comentário 05/12)` · `Legado (Pedido)` · `Padrão (moeda numa linha)` · `Modelo (cadastro)` · `Testador` · `Sem fonte` |
+| Fonte | `Card (crit. 3)` · `Card (descrição)` · `Card (comentário 05/12)` · `Padrão (moeda numa linha)` · `Modelo (cadastro)` · `Testador` · `Triagem (A CONFIRMAR)` · `Sem fonte` |
 | Esperado | **um** desfecho, escrito antes de executar, com o texto literal da tela quando houver; com `Sem fonte`, a hipótese, marcada "(hipótese)" |
 | Homolog | o que aconteceu; no NÃO VERIFICADO, o motivo e o que falta |
 | Evidência | os prints (`P05`), "P05 + página" quando a leitura veio da página, ou "relato do testador" |
-| Status | `CONFORME` · `FALHA (FAL-NN)` · `DIVERGENTE (DIV-NN)` · `A CONFIRMAR (CONF-NN)` · `ACEITO (CONF-NN)` · `PADRONIZAÇÃO (PAD-NN)` · `NÃO VERIFICADO` |
+| Status | `CONFORME` · `FALHA (FAL-NN)` · `A CONFIRMAR (CONF-NN)` · `ACEITO (CONF-NN)` · `PADRONIZAÇÃO (PAD-NN)` · `NÃO VERIFICADO` |
 
 O esperado é um desfecho, não uma tabela "se X, então Y": quem prevê tudo nunca erra, e a comparação deixa de ser
 objetiva. Errar a previsão é informação.

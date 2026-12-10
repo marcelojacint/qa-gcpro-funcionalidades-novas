@@ -13,8 +13,8 @@ lido ao vivo do qa-gcpro a cada validação.
 | Origem no qa-gcpro | Cópia aqui | Base | Como foi copiado |
 |---|---|---|---|
 | `.claude/skills/qa-responsividade/` | `.claude/skills/qa-responsividade/` | e304dbb | adaptada: chamada pela qa-funcionalidade-nova, sem reteste pontual |
-| `.claude/skills/qa-paridade-legado/references/navegador.md` | `.claude/skills/qa-funcionalidade-nova/references/navegador.md` | e304dbb | cabeçalho e autorização reescritos; o resto copiado, com a legado só nas partes com par |
-| `.claude/skills/qa-paridade-legado/scripts/gerar_relatorio_dev.py` | `.claude/skills/qa-funcionalidade-nova/scripts/gerar_relatorio_dev.py` | e304dbb | adaptado: falhas (FAL), seções e campos novos |
+| `.claude/skills/qa-paridade-legado/references/navegador.md` | `.claude/skills/qa-funcionalidade-nova/references/navegador.md` | e304dbb | cabeçalho, autorização e ambientes reescritos (só a homolog; a legado só na triagem, para ver se há correlação); o resto copiado |
+| `.claude/skills/qa-paridade-legado/scripts/gerar_relatorio_dev.py` | `.claude/skills/qa-funcionalidade-nova/scripts/gerar_relatorio_dev.py` | e304dbb | adaptado: falhas (FAL) no lugar das divergências; o código das DIV ficou, sem uso, para facilitar a sincronia |
 | `.claude/skills/qa-paridade-legado/scripts/gerar_pagina_dev.py` | `.claude/skills/qa-funcionalidade-nova/scripts/gerar_pagina_dev.py` | e304dbb | adaptado: "Falha" nos itens |
 | `.claude/skills/qa-paridade-legado/scripts/preparar_entrega_dev.py` | `.claude/skills/qa-funcionalidade-nova/scripts/preparar_entrega_dev.py` | e304dbb | adaptado: "Falha" nos itens |
 | `.claude/skills/qa-paridade-legado/scripts/print_colado.py` | `.claude/skills/qa-funcionalidade-nova/scripts/print_colado.py` | e304dbb | igual |

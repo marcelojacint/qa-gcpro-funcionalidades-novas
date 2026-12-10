@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Procura o par na legado de uma parte da funcionalidade nova — no catálogo do qa-gcpro e no catálogo local.
+"""Procura se uma parte da funcionalidade nova tem correlação com a legado — no catálogo do qa-gcpro e no local.
 
 Uso (a partir da raiz do repositório):
     python .claude/skills/qa-triagem-legado/scripts/buscar_par_legado.py --onde
@@ -13,8 +13,9 @@ Uso (a partir da raiz do repositório):
            - qa-gcpro/padroes-legado/*.md — o que a legado tem e faz, confirmado em validações;
            - os nomes das validações do qa-gcpro (validacoes/<card>-<tela>/) — telas que já tiveram paridade;
            - conhecimento/funcionalidades/*.md e validacoes/ deste repositório — funcionalidades novas já testadas.
-         Devolve os arquivos em ordem de quantos termos casaram, com linha e trecho. É ponto de partida: o par só
-         vale depois de ler o trecho inteiro (e, na dúvida, de confirmar com o testador ou na legado).
+         Devolve os arquivos em ordem de quantos termos casaram, com linha e trecho. É ponto de partida: a correlação
+         só vale depois de ler o trecho inteiro (e, na dúvida, de confirmar com o testador ou na legado). Só diz se há
+         correlação — não compara nada.
 --telas  lista as telas que o catálogo da legado já conhece, com o título de cada arquivo.
 
 O qa-gcpro é procurado em --qa-gcpro, depois na variável QA_GCPRO_DIR, depois ao lado deste repositório
@@ -184,14 +185,14 @@ def main():
     if not qa_gcpro:
         print("AVISO: qa-gcpro não encontrado — só o catálogo local foi consultado (rode com --onde).\n")
     if not resultados:
-        print(f"Nenhum resultado para: {', '.join(termos)}. Sem par no catálogo não prova que a legado não tem: "
+        print(f"Nenhum resultado para: {', '.join(termos)}. Sem nada no catálogo não prova que a legado não tem: "
               "pergunte ao testador ou, com o OK dele, olhe a legado.")
         return
     for r in resultados:
         print(f"[{r['origem']}] {r['arquivo']} — {r['titulo']} (termos: {', '.join(r['termos'])})")
         for t in r["trechos"]:
             print(f"    {t['linha']}: {t['trecho']}")
-    print("\nLeia o trecho inteiro de cada arquivo antes de dar a parte como MESMA ou PARECIDA NA LEGADO.")
+    print("\nLeia o trecho inteiro de cada arquivo antes de dar a parte como COM CORRELAÇÃO ou TROCA DE TELA.")
 
 
 if __name__ == "__main__":

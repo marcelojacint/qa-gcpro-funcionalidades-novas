@@ -11,21 +11,22 @@ dificuldade. Senha de produção nunca entra aqui.
 
 1. **Triagem: tem correlação com a legado?** Você informa o card. O Claude lê o card no Azure DevOps (só leitura),
    divide a funcionalidade em partes — tela, ação, regra, cálculo, documento, integração, permissão, parâmetro — e
-   procura o par de cada parte na legado: no catálogo `padroes-legado/` do qa-gcpro, no texto do card, com você e,
-   se você autorizar, na própria legado. O card sai classificado:
-   - **PARIDADE** — refaz uma tela da legado: a validação é no qa-gcpro (`qa-paridade-legado`);
-   - **MISTA** — parte tem par na legado, parte é nova: segue aqui, com a legado como referência só nas partes com par;
-   - **NOVA** — sem par: segue aqui, com o card e os padrões das telas novas como referência.
+   verifica se cada parte tem correlação com a legado: no catálogo `padroes-legado/` do qa-gcpro, no texto do card,
+   com você e, se você autorizar, na própria legado. Pode haver correlação ou não. **Aqui não se compara tela com a
+   legado:** comparação de tela é da `qa-paridade-legado`, no qa-gcpro. O card sai classificado:
+   - **PARIDADE** — todo ele troca de tela da legado: a validação é no qa-gcpro;
+   - **MISTA** — parte troca de tela (vai para o qa-gcpro), parte nova (segue aqui);
+   - **NOVA** — nada é troca de tela: segue aqui. A correlação que houver fica registrada como contexto.
 
    Você confirma a classificação antes de qualquer teste.
-2. **Cenários.** A partir da triagem, o Claude monta os cenários: um por critério do card, o inventário das partes
-   com par na legado e os cenários dos [modelos de teste](modelos-de-teste/) de cada tipo de parte (cadastro,
-   consulta, relatório, processo com situação, parâmetro, importação, fiscal, permissão, cálculo, e o transversal
-   das telas novas). Cada cenário tem a **fonte do esperado** (card, legado, padrão, modelo) e o esperado escrito
+2. **Cenários.** A partir da triagem, o Claude monta os cenários: um por critério do card e os cenários dos
+   [modelos de teste](modelos-de-teste/) de cada tipo de parte (cadastro, consulta, relatório, processo com situação,
+   parâmetro, importação, fiscal, permissão, cálculo, e o transversal das telas novas). Cada cenário tem a **fonte do
+   esperado** (card, padrão das telas novas, modelo, testador — nunca a legado) e o esperado escrito
    **antes** de testar. Ele mostra a lista uma vez para você dizer se falta algo do negócio.
 3. **Teste, um passo por vez.** Cada passo vem num bloco com Link, Acesso, O que fazer, Saída esperada, Saída com
    erro e O que ignorar — e o próximo só sai depois do resultado do atual. Achou algo? Ele para e mostra o achado
-   com a imagem montada (homolog × card, legado ou padrão), e você decide: falha (FAL), divergência da legado (DIV),
+   com a imagem montada (homolog, com o critério do card ou a tela que segue o padrão), e você decide: falha (FAL),
    a confirmar (CONF), padronização do #2078 (PAD) ou observação (OBS).
 4. **Encerramento.** Pendências, a [responsividade](.claude/skills/qa-responsividade/) (janela menor, tablet e
    celular), o resultado (CONFORME, NÃO CONFORME ou INCONCLUSIVO), o catálogo da funcionalidade e o **retorno ao
@@ -56,14 +57,14 @@ O mesmo ciclo do `qa-conhecimento`, adaptado ao time ([evolucao/README.md](evolu
 ## Como mandar os prints
 
 - **Win+Shift+S e Ctrl+V no chat** (o Windows 11 salva a captura sozinho), ou arraste para `entrada/`.
-- Diga de qual tela é cada print. Nas partes com par na legado, faça a mesma ação nas duas telas, com o mesmo
-  registro — legado e homolog usam o mesmo banco.
+- Diga de qual tela é cada print. Os prints são da homolog: a legado não entra na validação.
 
 ## Ou deixe o Claude operar as telas (opcional)
 
-Com o Playwright instalado, o Claude pergunta o modo: **prints**, **navegador** (ele opera a homolog e, nas partes
-com par, a legado — que só abre na rede do trabalho ou na VM) ou **híbrido**. Escolher navegador autoriza navegar e
-capturar as telas do card; o que grava (salvar, aprovar, transmitir, excluir) ele só faz com o seu OK, a cada vez.
+Com o Playwright instalado, o Claude pergunta o modo: **prints** ou **navegador** (ele opera a homolog). Na
+triagem, com o seu OK, ele pode abrir a legado — que só abre na rede do trabalho ou na VM — só para ver se ela tem
+aquilo, sem comparar. Escolher navegador autoriza navegar e capturar as telas do card; o que grava (salvar, aprovar,
+transmitir, excluir) ele só faz com o seu OK, a cada vez.
 
 ```
 claude mcp add playwright -s user -- npx -y @playwright/mcp@latest            # Linux e macOS

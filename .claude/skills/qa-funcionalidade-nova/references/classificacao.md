@@ -9,14 +9,15 @@ Pergunte, nesta ordem:
 
 1. **É deste card?** Defeito noutra tela, que já existia antes da entrega, não é: vai para
    `conhecimento/achados-conhecidos.md` (AC-NN), com o OK do testador, e fica fora do relatório.
-2. **De onde vem o esperado?**
-   - Legado (parte MESMA ou PARECIDA NA LEGADO) → **DIV**, com o critério da paridade (AUSENTE, DIFERENTE, EXTRA).
+2. **De onde vem o esperado?** (Nunca da legado: aqui não se compara tela com a legado — comparação de tela é da
+   `qa-paridade-legado`, no qa-gcpro.)
    - Card, padrão decidido, regra universal do modelo ou regra informada pelo testador → **FAL**.
    - Formato ou componente que o #2078 padroniza (máscara, moeda, número, paginação, título de coluna, aviso de
      obrigatório, busca com sugestões…) → **PAD**, com o item do #2078. Defeito funcional nunca é PAD.
    - Ninguém → **CONF**.
-3. **Pode ser intencional?** A homolog acrescenta algo, troca um recurso da legado por outro que cumpre o mesmo
-   papel, ou o card permite mais de uma leitura → **CONF**, com a pergunta ("é melhoria?", "o card pede X ou Y?").
+3. **Pode ser intencional?** O card permite mais de uma leitura, ou a entrega faz algo que o card não pediu →
+   **CONF**, com a pergunta ("o card pede X ou Y?", "isso foi pedido?"). A correlação registrada na triagem pode
+   levantar a dúvida ("a legado fazia de outro jeito"), mas ela vira pergunta, nunca divergência.
 4. **É só visual, em 1920×1080?** Texto quebrado no meio da palavra, elemento por cima de outro, desalinhado →
    **OBS** com "Sugestão ao dev". Janela menor, tablet e celular → `qa-responsividade`.
 
@@ -39,24 +40,16 @@ Severidade — pergunte "o que o usuário perde?" e classifique pelo que foi **p
 Quando um comportamento ainda sem prova pode agravar (o obrigatório sumiu — e a gravação sem ele?), anote em
 "**Agrava se:**" e proponha o teste que decide. Não suba a severidade pela suspeita.
 
-## DIV — divergência da legado
-
-Só nas partes que a triagem deu como MESMA ou PARECIDA NA LEGADO. Mesmo critério e mesma severidade da
-`qa-paridade-legado`: ALTA quando some algo com que o usuário trabalha ou o dado sai diferente para o mesmo registro;
-MÉDIA quando está lá, mas não do mesmo jeito; BAIXA quando é detalhe. Valem as "Decisões do time" do qa-gcpro (layout
-livre; texto diferente só se mudar o sentido; ordem das listas livre; filtros sempre visíveis; sair sem salvar sem
-confirmação…). Na PARECIDA, o que conta é o resultado (valor, dado, documento), não o caminho.
-
 ## CONF — a confirmar
 
 Uma pergunta objetiva que o testador decide (ou leva ao dev, ao gestor). Uma CONF por questão; a mesma questão em
 outro cenário amplia a CONF existente. Decisões: `PENDENTE` · `ACEITO — só este card` · `ACEITO — todas as
-funcionalidades` (vira regra em `conhecimento/_geral.md`) · `VIROU FAL-NN` · `VIROU DIV-NN`.
+funcionalidades` (vira regra em `conhecimento/_geral.md`) · `VIROU FAL-NN`.
 
 Recomende sempre, com o que o usuário ganha ou perde:
 
 - **melhoria** — cumpre o papel, protege o dado, deixa o uso mais simples;
-- **falta de sintonia** — o usuário perde algo que usa, ou o dado sai errado → recomende FAL (ou DIV).
+- **falta de sintonia** — o usuário perde algo que o card prometeu, ou o dado sai errado → recomende FAL.
 
 ## PAD — padronização
 
@@ -75,13 +68,13 @@ resultado.
 Desvio é o mesmo aspecto com o mesmo problema. O mesmo desvio em vários elementos é um item só, com todas as
 ocorrências ("todos os campos de valor sem 'R$'"). Aspectos diferentes do mesmo elemento são itens diferentes
 (o campo sem obrigatoriedade **e** sem máscara são dois), porque o dev pode corrigir um e esquecer o outro.
-Numere `FAL-01`, `DIV-01`, `CONF-01`, `PAD-01`, `OBS-01` na ordem em que surgem e não renumere. No relatório, FAL e
-DIV ficam da mais grave para a mais leve.
+Numere `FAL-01`, `CONF-01`, `PAD-01`, `OBS-01` na ordem em que surgem e não renumere. No relatório, as FAL ficam
+da mais grave para a mais leve.
 
 ## Resultado
 
-- `NÃO CONFORME` — ao menos uma FAL ou DIV (ou a responsividade NÃO CONFORME: o card volta).
-- `INCONCLUSIVO` — nenhuma FAL nem DIV, mas CONF pendente ou cenário NÃO VERIFICADO.
+- `NÃO CONFORME` — ao menos uma FAL (ou a responsividade NÃO CONFORME: o card volta).
+- `INCONCLUSIVO` — nenhuma FAL, mas CONF pendente ou cenário NÃO VERIFICADO.
 - `CONFORME` — nenhum dos dois.
 
 PAD e OBS não mudam o resultado, mas vão para o dev.

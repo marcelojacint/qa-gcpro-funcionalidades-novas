@@ -15,7 +15,8 @@ triagem) e prints/. Imprime um JSON com os caminhos e o contexto a ler antes de 
 Reteste (o card voltou do dev): a rodada nova copia a triagem da anterior (ela vale enquanto o card não mudar) e, se
 a anterior foi confirmada como MISTA ou NOVA, já cria o relatorio.md com os cenários dela para reconferir — Homolog e
 Evidência vazios, Status NÃO VERIFICADO e o status antigo na coluna "Antes" (é ela que mostra a regressão) —, a tabela
-"Rodada anterior" com cada FAL e DIV de lá, as CONF aceitas e os PAD.
+"Rodada anterior" com cada FAL de lá, as CONF (aceitas e pendentes) e os PAD. Aqui não há comparação de tela com a
+legado: nada do relatório depende dela.
 
 Só usa a biblioteca padrão: cada pessoa do time roda sem instalar nada.
 """
@@ -34,7 +35,7 @@ DIR_SKILL = Path(__file__).resolve().parent.parent
 RAIZ = DIR_SKILL.parents[2]
 MODELO_RELATORIO = DIR_SKILL / "assets" / "modelo-relatorio.md"
 MODELO_TRIAGEM = RAIZ / ".claude" / "skills" / "qa-triagem-legado" / "assets" / "modelo-triagem.md"
-PREFIXOS = ("FAL", "DIV", "CONF", "PAD", "OBS", "CEN")
+PREFIXOS = ("FAL", "CONF", "PAD", "OBS", "CEN")
 
 
 def slug(texto):
@@ -132,13 +133,13 @@ def ler_rodada_anterior(relatorio, numero):
     linhas, maior, aceitas, pads = [], {p: 0 for p in PREFIXOS}, [], []
     for bloco in re.split(r"^### ", conteudo, flags=re.MULTILINE)[1:]:
         titulo = bloco.splitlines()[0].strip()
-        achado = re.match(r"(FAL|DIV|CONF|PAD|OBS)-(\d+)", titulo)
+        achado = re.match(r"(FAL|CONF|PAD|OBS)-(\d+)", titulo)
         if not achado:
             continue
         tipo = achado.group(1)
         maior[tipo] = max(maior[tipo], int(achado.group(2)))
         corpo = re.split(r"^## ", bloco, flags=re.MULTILINE)[0].rstrip()
-        if tipo in ("FAL", "DIV"):
+        if tipo == "FAL":
             severidade = re.search(r"^- \*\*Severidade:\*\*\s*(.+)$", bloco, re.MULTILINE)
             rotulo = f"r{numero} {titulo}" + (f" ({severidade.group(1).strip()})" if severidade else "")
             linhas.append(f"| {rotulo} | A PREENCHER | |")
@@ -152,7 +153,7 @@ def ler_rodada_anterior(relatorio, numero):
                 aceitas.append(f"### {corpo}\n- **Decidida na:** r{numero} — vale nesta rodada enquanto a "
                                "diferença for a mesma.")
     # Números citados só na tabela "Rodada anterior" (itens corrigidos lá) também contam: a numeração não recomeça.
-    for tipo, antigo in re.findall(r"^\|\s*r\d+\s+(FAL|DIV|CONF|PAD)-(\d+)", conteudo, flags=re.MULTILINE):
+    for tipo, antigo in re.findall(r"^\|\s*r\d+\s+(FAL|CONF|PAD)-(\d+)", conteudo, flags=re.MULTILINE):
         maior[tipo] = max(maior[tipo], int(antigo))
     for antigo in re.findall(r"^\|\s*CEN-(\d+)\s*\|", conteudo, flags=re.MULTILINE):
         maior["CEN"] = max(maior["CEN"], int(antigo))
@@ -164,11 +165,11 @@ def secao_rodada_anterior(pasta_anterior, linhas):
         return ""
     nome = Path(pasta_anterior).name
     if not linhas:
-        linhas = ["| (a rodada anterior não registrou falha, divergência nem pendência) | — | |"]
+        linhas = ["| (a rodada anterior não registrou falha nem pendência) | — | |"]
     return (
         "\n## Rodada anterior\n\n"
-        f"Reteste de [`{nome}`](../{nome}/relatorio.md). Cada falha e divergência de lá é conferida nesta rodada.\n\n"
-        "<!-- Situação de FAL e DIV: CORRIGIDA · PERSISTE (FAL-NN | DIV-NN) · PARCIAL (FAL-NN | DIV-NN) ·\n"
+        f"Reteste de [`{nome}`](../{nome}/relatorio.md). Cada falha de lá é conferida nesta rodada.\n\n"
+        "<!-- Situação de FAL: CORRIGIDA · PERSISTE (FAL-NN) · PARCIAL (FAL-NN) ·\n"
         "     ACEITA (CONF-NN) · PADRONIZAÇÃO (PAD-NN) · NÃO VERIFICADA. O que persiste mantém o número.\n"
         "     A confirmar que ficou pendente: REAPRESENTADA (CONF-NN), com o mesmo número.\n"
         "     Evidência: os prints desta rodada que provam (P01, P03). Comentário curto depois de \" — \". -->\n\n"
@@ -203,7 +204,7 @@ def cenarios_anteriores(relatorio, numero):
         if cabecalho[-1] != "Status" or len(partes) != len(cabecalho):
             continue
         valor = dict(zip(cabecalho, partes))
-        antes = re.sub(r"\b((?:FAL|DIV|CONF|PAD)-\d+)", rf"r{numero} \1", valor.get("Status", ""))
+        antes = re.sub(r"\b((?:FAL|CONF|PAD)-\d+)", rf"r{numero} \1", valor.get("Status", ""))
         saida.append(f"| {valor.get('ID', '')} | {valor.get('Cenário', '')} | {valor.get('Fonte', '')} | "
                      f"{valor.get('Esperado', '')} | | | {antes} | NÃO VERIFICADO |")
     return "\n".join(saida).strip() + "\n" if saida else ""
@@ -225,8 +226,6 @@ def criar_relatorio(pasta, rodada, args, testador_nome, anterior):
     numero_anterior = numero_rodada(Path(anterior["pasta"])) if anterior else 0
     linhas, maior, aceitas, pads = (ler_rodada_anterior(rel_anterior, numero_anterior) if rel_anterior
                                     else ([], {p: 0 for p in PREFIXOS}, [], []))
-    legado = args.legado or ("não se aplica (sem par na legado)" if correlacao.upper().startswith("NOVA")
-                             else "não informado")
     texto = preencher(MODELO_RELATORIO, {
         "card": args.card_num,
         "funcionalidade": args.funcionalidade,
@@ -237,7 +236,6 @@ def criar_relatorio(pasta, rodada, args, testador_nome, anterior):
         "rodada": f"r{rodada}" + (f" (anterior: `{Path(anterior['pasta']).relative_to(RAIZ).as_posix()}`)"
                                   if anterior else ""),
         "homolog": args.homolog or "https://homolog.gcpro.com.br/",
-        "legado": legado,
         "secao_rodada_anterior": secao_rodada_anterior(anterior["pasta"] if rel_anterior else None, linhas),
         "cenarios": cenarios_anteriores(rel_anterior, numero_anterior) if rel_anterior else "",
     })
@@ -249,7 +247,6 @@ def criar_relatorio(pasta, rodada, args, testador_nome, anterior):
     return {
         "proximo_cen": f"CEN-{maior['CEN'] + 1:02d}",
         "proxima_fal": f"FAL-{maior['FAL'] + 1:02d}",
-        "proxima_div": f"DIV-{maior['DIV'] + 1:02d}",
         "proxima_conf": f"CONF-{maior['CONF'] + 1:02d}",
         "proximo_pad": f"PAD-{maior['PAD'] + 1:02d}",
         "proxima_obs": f"OBS-{maior['OBS'] + 1:02d}",
@@ -268,7 +265,6 @@ def main():
     parser.add_argument("--funcionalidade", required=True, help='Nome curto da funcionalidade (ex.: "Aprovação de pedido")')
     parser.add_argument("--tela", default="", help="Tela onde a funcionalidade fica, se o nome dela for outro")
     parser.add_argument("--homolog", default="", help="URL da homolog (padrão: https://homolog.gcpro.com.br/)")
-    parser.add_argument("--legado", default="", help="URL ou tela da legado, quando há par")
     parser.add_argument("--testador", default="", help="Sobrescreve o nome vindo do git config user.name")
     parser.add_argument("--relatorio", action="store_true", help="Triagem confirmada (MISTA ou NOVA): cria o relatorio.md")
     parser.add_argument("--nova", action="store_true", help="Abre uma rodada nova mesmo havendo uma em andamento")

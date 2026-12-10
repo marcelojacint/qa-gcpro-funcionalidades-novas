@@ -26,9 +26,9 @@ cenários que se aplicam para o relatório, adaptados ao caso concreto.
 3. **Fonte:** a coluna "Fonte" de cada modelo diz de onde costuma vir o esperado:
    - `Modelo` — regra universal: não dá erro do sistema, não perde dado, não grava o que a própria tela diz ser
      inválido, não deixa o registro pela metade. Desvio vira falha sem precisar de critério do card.
-   - `Card / Legado / Padrão` — o modelo só diz o que conferir; o esperado vem do critério do card, da legado (parte
-     com par) ou de uma decisão do time. Sem nenhum dos três, o cenário fica `Sem fonte` e o que parecer errado é
-     CONF, não falha.
+   - `Card / Padrão` — o modelo só diz o que conferir; o esperado vem do critério do card ou de uma decisão do time.
+     Sem nenhum dos dois, o cenário fica `Sem fonte` e o que parecer errado é CONF, não falha. A legado nunca é fonte
+     aqui: comparação de tela é da `qa-paridade-legado`, no qa-gcpro.
 4. Tire o que não se aplica; não invente regra de negócio para preencher o esperado.
 
 ## Manter os modelos

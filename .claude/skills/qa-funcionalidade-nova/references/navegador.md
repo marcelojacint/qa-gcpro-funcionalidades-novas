@@ -2,23 +2,25 @@
 
 Ler antes da primeira ação no navegador. Adaptado do `references/navegador.md` da `qa-paridade-legado` (qa-gcpro,
 commit e304dbb, 2026-12-10): os ambientes, o login, as travas de gravação e os tropeços conhecidos são os mesmos — o
-GCPro é o mesmo sistema. Muda o que se compara: aqui a homolog é o objeto do teste, e a legado só entra nas partes
-que a triagem deu como MESMA ou PARECIDA NA LEGADO. Tropeço novo do navegador achado aqui: avise o testador, que
-ele vale também para quem faz paridade.
+GCPro é o mesmo sistema. Muda o objeto: aqui **não há comparação de tela com a legado** — a validação opera só a
+homolog. A legado só se abre na triagem, para ver **se** ela tem algo (correlação), sem comparar; comparação de tela é
+da `qa-paridade-legado`, no qa-gcpro. Os trechos abaixo que falam das "duas telas" valem para essa olhada da triagem e
+para quem conhece o fluxo do qa-gcpro. Tropeço novo do navegador achado aqui: avise o testador, que ele vale também
+para quem faz paridade.
 
 ## Quando e com que autorização
 
 - **Nada sem o OK do testador.** Abrir navegador, logar, navegar, ler a página ou capturar a tela só depois de ele
-  escolher o modo `navegador` ou `híbrido` nesta validação (ou pedir "verificação"/"varredura"). Ter as
+  escolher o modo `navegador` nesta validação (ou autorizar a olhada na legado, na triagem) (ou pedir "verificação"/"varredura"). Ter as
   credenciais não é autorização. Fora disso, proponha o teste (o quê, em qual ambiente, o que pode gravar) e espere.
 - **O teste começa pelo card.** O navegador vai direto às telas da funcionalidade; nada de explorar outras telas.
-- **Modos:** `prints` (o testador opera e manda os prints), `navegador` (o Claude opera a homolog e, nas partes
-  com par, a legado) ou `híbrido` (o Claude opera a homolog; os prints da legado vêm do testador, tirados na rede
-  do trabalho ou na VM, ou da rodada anterior do mesmo card — nunca de outro card).
+- **Modos:** `prints` (o testador opera e manda os prints) ou `navegador` (o Claude opera a homolog). Na triagem,
+  com OK à parte, o Claude pode abrir a legado só para ver se ela tem aquilo e onde (print `TNN-legado-…`).
 - **Ação que pode gravar precisa de OK a cada vez:** Salvar, Excluir, Importar, Aprovar, Finalizar, Faturar,
   Transmitir, Cancelar, Enviar — tudo o que muda dado ou dispara algo para fora (e-mail, SEFAZ, marketplace). Diga o
   que vai fazer, em qual ambiente e com qual registro, e espere. Registre no Histórico o que ficou criado ou
-  alterado. **A legado é só leitura:** o teste que grava se faz na homolog, com registro de teste (prefixo `QA`).
+  alterado. **Na legado nada se grava** (ela só é aberta na triagem, para ver se há correlação); o teste que grava se
+  faz na homolog, com registro de teste (prefixo `QA`).
 - **Testes que gravam, numa tabela.** Quando só sobrarem cenários que gravam, mostre a tabela (cenário · o que
   confere · grava? · como desfazer) e peça o OK de uma vez para ela. Os cliques que a tela barra antes de enviar
   ("Salvar" vazio) entram na mesma tabela, com "grava? não", e esperam o mesmo OK.
@@ -58,29 +60,22 @@ ele vale também para quem faz paridade.
 
 1. Playwright disponível: `ToolSearch` com `select:mcp__playwright__browser_navigate,...`. Se não vier,
    siga no modo `prints` e diga ao testador como instalar (README).
-2. Ambientes — os dois são de homologação (a legado só para as partes com par):
+2. Ambientes — os dois são de homologação (a legado só na triagem, para ver se há correlação):
 
    | Ambiente | Papel | URL | Login | Senha |
    |---|---|---|---|---|
-   | GCPro Legado | o padrão (modelo) | `http://homologlegado.gcpro.com.br/` | `admin1` | `123` |
-   | GCPro Novo (homolog) | o espelho, que vai ser corrigido | `https://homolog.gcpro.com.br/` | `admin1` | `123` |
+   | GCPro Legado | só a triagem: ver se há correlação | `http://homologlegado.gcpro.com.br/` | `admin1` | `123` |
+   | GCPro Novo (homolog) | o objeto do teste | `https://homolog.gcpro.com.br/` | `admin1` | `123` |
 
    Endereços trocados em 2026-10-23 (antes: `http://192.168.7.14/` e `https://gcprohomolog.smn.com.br/`,
    que aparecem nos relatórios até essa data). *(marcelojacint, 2026-10-23)*
 
-   **As duas usam o mesmo banco.** O que se grava numa aparece na outra: no card 246, o pedido finalizado na
-   homolog sumiu também da lista da legado. Para comparar uma ação que grava, use um registro diferente em
-   cada tela — ou a legado primeiro, só até o aviso ou a confirmação, sem gravar. *(card 246, 2026-10-23,
-   marcelojacint)* Quando o resultado depende da situação do registro, o par é **o mesmo registro**, ou dois iguais
-   na mesma hora: se a ação de uma das telas mantém a situação (no 245, o "Salvar" da legado manteve a OS em
-   "Orçamento"), faça-a primeiro e use o mesmo registro na outra; se muda a situação nas duas (o "Finalizar"), crie
-   dois registros iguais, com os mesmos dados, e faça um em cada tela, na mesma sessão. O print da legado de outra
-   rodada, com outro registro, é contexto, não par. *(C54, promovida em 2026-11-10: card 245 r5, marcelojacint —
-   "a ordem de serviço não é a mesma", "tem que ser a mesma")*
+   **As duas usam o mesmo banco.** O que se grava na homolog aparece também na legado (no card 246, o pedido
+   finalizado na homolog sumiu da lista da legado): registro de teste com prefixo `QA`, desfeito no fim.
+   *(card 246, 2026-10-23, marcelojacint)*
 
    A legado **só abre na rede do trabalho ou numa VM de lá**. Sem resposta em ~10 s, diga isso ao
-   testador. O modo `híbrido` só serve se houver prints da legado deste card (tirados por ele na rede
-   do trabalho ou na VM, ou da rodada anterior); sem eles, o que depende da legado espera. Se o login
+   testador: a triagem segue com o catálogo e com ele. Se o login
    mudar, atualize esta tabela — é dela que todo o time lê. A senha não vai para o relatório nem para o
    relatório do dev.
 3. Uma aba por ambiente (`browser_tabs`). São sites diferentes: uma sessão não derruba a outra.
@@ -137,20 +132,18 @@ topo e o usuário no canto direito. A URL não muda entre telas: navegue pelo me
   como "+ página". Cite os prints novos na resposta do lote. PDF: baixe pela sessão do navegador, salve
   em `.playwright-mcp/` (o Playwright só grava dentro do repositório), converta a página com
   `pdftoppm -png -singlefile` para `prints/` e apague o arquivo baixado.
-- **Contorne o ponto afetado.** Antes do print de um achado, contorne em vermelho (nas duas telas, na parte com par),
+- **Contorne o ponto afetado.** Antes do print de um achado, contorne em vermelho
   o campo, a coluna ou o botão em questão — só visual, some ao recarregar a página:
 
   ```js
   el => { el.style.outline = '3px solid #e00000'; el.style.outlineOffset = '3px'; }
   ```
 
-  Contorne o grupo inteiro (rótulo e campo) e o mesmo conjunto nas duas telas; role até a região e tire o
+  Contorne o grupo inteiro (rótulo e campo); role até a região e tire o
   print da janela, não da página inteira, para o detalhe ficar legível. Num print que o testador mandou sem
   marcação, a marcação dele (quando houver) vale.
 - Salve **direto em `prints/` da validação, com caminho absoluto** e o nome padrão
   (`P03-homolog-buscar-sem-filtro.png`). Caminho relativo vai parar em `.playwright-mcp/`.
-- Na parte com par na legado, o par é o mesmo estado nas duas telas: mesma ação, mesmos filtros, de preferência o
-  mesmo registro.
 - Abra cada print antes de citar: mostra o que o nome diz? largura certa? nenhuma senha na tela?
 - **Mensagem que some sozinha** (aviso de sucesso, erro que se fecha): ação, espera pela mensagem e
   print num único `browser_run_code_unsafe`. Em chamadas separadas, ela some antes do print.
@@ -205,11 +198,11 @@ destes:
 
 ## Varredura
 
-"Faz uma varredura" é o modo navegador aplicado ao card inteiro: a homolog pelo Playwright (e a legado, nas partes
-com par, com a mesma ação e, sempre que der, o mesmo registro). Ela reconfere os itens já abertos, cobre
+"Faz uma varredura" é o modo navegador aplicado ao card inteiro: a homolog pelo Playwright. Ela reconfere os itens
+já abertos, cobre
 os cenários NÃO VERIFICADO e procura o que passou, região por região. Pedido de "verificação" ou "varredura"
 durante a validação vale como escolha do modo navegador: autoriza abrir, logar, navegar, ler e capturar as
-duas telas do card — não só revisar os prints que o testador mandou. O que grava continua pedindo OK.
+telas da funcionalidade na homolog — não só revisar os prints que o testador mandou. O que grava continua pedindo OK.
 *(marcelojacint, 2026-10-21, card 220)*
 
 - **Achou, pare e mostre — um por vez.** Capture o par com o ponto contornado e mostre o achado no

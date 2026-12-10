@@ -43,10 +43,10 @@ modelo. A separação existe para uma ocorrência isolada não virar regra de to
   pronto), `FUNDIR` (qual absorve qual), `MANTER` (ainda testável), `DESCARTAR` (contradito, obsoleto, sem
   recorrência útil — com o porquê), `TERRENO` (fato do ambiente → `aprendizados.md`).
 - **Modelos de teste**, pela coluna "Achados por origem" das métricas:
-  - cenário de modelo que achou falha ou divergência: manter, e reforçar se o achado se repetiu;
+  - cenário de modelo que achou falha: manter, e reforçar se o achado se repetiu;
   - cenário que o testador pediu e nenhum modelo tinha, ou cuja falta fez o card voltar: propor no modelo do tipo;
   - cenário que nunca se aplica (tirado em toda montagem) não sai só por não achar nada — sai se nunca couber no tipo;
-  - triagem corrigida durante a validação (coluna "Triagem"): o par que a triagem errou vira candidato da
+  - triagem corrigida durante a validação (coluna "Triagem"): a correlação que a triagem errou vira candidato da
     `qa-triagem-legado` (sinal de correlação, armadilha nova).
 - **Previsões erradas** recorrentes (o mesmo tipo de premissa errada em cards diferentes): candidato de regra de
   montagem ou de modelo.

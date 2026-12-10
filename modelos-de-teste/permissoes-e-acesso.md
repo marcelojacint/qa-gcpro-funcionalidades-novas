@@ -20,7 +20,7 @@ dos lados não prova nada.
 | A03 | Sem a permissão: a URL da tela digitada direto | barra (aviso ou volta para a inicial), sem mostrar dado | Card / Modelo |
 | A04 | Sem a permissão: o botão na tela, a ação da linha da grid | não aparece ou fica desabilitado; se aparece, barra ao clicar | Card |
 | A05 | Permissão de ver sem a de mudar | vê os dados; "SALVAR", "EXCLUIR" e afins ausentes ou barrados | Card |
-| A06 | Usuário de uma unidade de negócio: registros de outra | não vê, ou vê só o que o card diz | Card / Legado |
+| A06 | Usuário de uma unidade de negócio: registros de outra | não vê, ou vê só o que o card diz | Card |
 | A07 | Permissão retirada com o usuário logado | vale a partir de quando o card diz (na hora, no próximo login) | Card / Sem fonte |
 | A08 | A permissão nova na tela de perfis | existe, com o nome do card, e grava | Card |
 

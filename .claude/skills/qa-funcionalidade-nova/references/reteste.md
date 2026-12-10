@@ -11,9 +11,9 @@ com a triagem copiada e, se ela estava confirmada como MISTA ou NOVA, com o rela
 - **Os cenários**, com o mesmo `CEN-NN`, Homolog e Evidência vazios, Status `NÃO VERIFICADO` e o status anterior na
   coluna **Antes**. Reconfira todos — correção costuma quebrar o vizinho. Cenário que estava `CONFORME` e agora não
   está é **regressão**: item novo com "(regressão)" no título, mesmo que pareça um antigo.
-- **A tabela "Rodada anterior"**, uma linha por FAL e DIV antigas e por CONF que ficou pendente. Situação:
+- **A tabela "Rodada anterior"**, uma linha por FAL antiga e por CONF que ficou pendente. Situação:
   `CORRIGIDA` · `PERSISTE (FAL-NN)` · `PARCIAL (FAL-NN)` · `ACEITA (CONF-NN)` · `PADRONIZAÇÃO (PAD-NN)` ·
-  `NÃO VERIFICADA` (o mesmo para DIV); CONF pendente: `REAPRESENTADA (CONF-NN)`. Comentário curto depois de " — ".
+  `NÃO VERIFICADA`; CONF pendente: `REAPRESENTADA (CONF-NN)`. Comentário curto depois de " — ".
 - **As CONF aceitas** (inclusive melhoria), com o mesmo número e a mesma decisão: se a diferença continua a mesma, o
   cenário volta a `ACEITO (CONF-NN)` sem perguntar; se mudou, é questão nova. Exceção: decisão do time registrada
   depois da rodada anterior prevalece sobre a do card — avise o testador da troca. A CONF que ficou **pendente**
@@ -25,11 +25,10 @@ com a triagem copiada e, se ela estava confirmada como MISTA ou NOVA, com o rela
 ## Regras
 
 - **O que persiste mantém o número.** `r1 FAL-03` que continua é `PERSISTE (FAL-03)`: copie o bloco, atualize o
-  "Homolog (observado)" e reavalie a severidade. Item novo continua a numeração (`proxima_fal`, `proxima_div` no JSON).
+  "Homolog (observado)" e reavalie a severidade. Item novo continua a numeração (`proxima_fal`, `proxima_conf` no JSON).
 - **Item antigo que o testador aceita no reteste** (o dev diz que foi intencional e o testador concorda): CONF nova
   com a diferença, o motivo e a decisão; a linha fica `ACEITA (CONF-NN)`.
-- **Prints da legado** (partes com par) se reaproveitam da rodada anterior do mesmo card, com o mesmo nome; os da
-  homolog se refazem. Nunca de outro card.
+- **Prints:** os da homolog se refazem nesta rodada; print de outro card nunca serve.
 - **Cite a rodada antiga com o prefixo:** "r1 FAL-02". Outro card: o número dele antes ("245 r3 CONF-06").
 - **Foco pedido pelo testador** ("só o que o dev fez", "só o que eu pedi no último comentário"): confira os pontos
   do último comentário de QA, ponto a ponto e contra o pedido (não contra o relato do dev), e o que o dev diz ter

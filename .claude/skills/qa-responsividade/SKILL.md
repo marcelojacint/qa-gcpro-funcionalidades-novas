@@ -47,7 +47,7 @@ O JSON diz a ação: `criada` (comece), `retomada` (leia o `responsividade.md`, 
 continue) ou `encerrada` (pergunte se é para complementar — volte o Status para EM ANDAMENTO — ou se o card voltou
 do dev, e aí é rodada nova, aberta pela `qa-funcionalidade-nova`). `rodada_anterior` preenchido é reteste: veja a seção Reteste.
 
-**Modo.** O da validação, se ela chamou: no `navegador` e no `híbrido` você opera a homolog — leia
+**Modo.** O da validação, se ela chamou: no `navegador` você opera a homolog — leia
 [references/navegador.md](references/navegador.md) antes da primeira medição. No `prints`, o testador opera e
 manda os prints. Sozinha, pergunte, como a `qa-funcionalidade-nova` pergunta.
 

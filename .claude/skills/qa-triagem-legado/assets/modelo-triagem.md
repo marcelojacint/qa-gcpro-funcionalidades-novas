@@ -16,7 +16,8 @@
 | Confirmada por | A PREENCHER |
 
 <!-- Status: EM TRIAGEM · CONFIRMADA (segue na qa-funcionalidade-nova) · ENCAMINHADA (PARIDADE: vai para o qa-gcpro).
-Classificação: PARIDADE · MISTA · NOVA. Rota: qa-funcionalidade-nova · qa-gcpro — qa-paridade-legado.
+Classificação: PARIDADE (todo o card é troca de tela) · MISTA (parte troca de tela, parte nova) · NOVA.
+Rota: qa-funcionalidade-nova · qa-gcpro — qa-paridade-legado · as duas, na MISTA (diga quais partes vão para lá).
 Confirmada por: quem confirmou e quando ("marcelojacint, 2026-12-10"). -->
 
 ## O card
@@ -41,22 +42,25 @@ com data e autor. -->
 
 ## Partes da funcionalidade
 
-<!-- Uma linha por parte testável — o que o usuário vê ou faz.
+<!-- Uma linha por parte testável — o que o usuário vê ou faz. Aqui não se compara nada com a legado: só se diz se há
+correlação.
 Tipo: cadastro · consulta · relatório · processo · parâmetro · importação · fiscal/integração · permissão · cálculo.
-Correlação: MESMA NA LEGADO · PARECIDA NA LEGADO · SEM PAR · A CONFIRMAR.
-Par na legado: a tela e o caminho de menu na legado ("Comercial > Comissão > Parâmetro - Comissão Vendedor"), ou "—".
-Evidência: onde o par foi visto — "padroes-legado/x.md:42 (qa-gcpro)", "print P01-legado-menu", "relato do testador",
-"card: 'igual à tela X'". Sem evidência, a correlação é A CONFIRMAR.
-Esperado vem de: Legado (<tela>) · Card (crit. N) · Padrão (<decisão do time>) · Sem fonte → CONF.
-Modelos: os arquivos de modelos-de-teste/ que geram os cenários desta parte. -->
+Correlação: TROCA DE TELA (comparação de tela: vai para a qa-paridade-legado) · COM CORRELAÇÃO (contexto, sem comparar) ·
+SEM CORRELAÇÃO · A CONFIRMAR.
+Onde na legado: a tela e o caminho de menu ("Comercial > Comissão > Parâmetro - Comissão Vendedor"), ou "—".
+Evidência: "padroes-legado/x.md:42 (qa-gcpro)", "print T01-legado-menu", "relato do testador", "card: 'substitui a
+tela X'", "catálogo sem resultado para '<termos>' + relato do testador". Sem evidência, a correlação é A CONFIRMAR.
+Destino: aqui · qa-gcpro (paridade).
+Modelos: os arquivos de modelos-de-teste/ que geram os cenários desta parte (só nas partes que ficam aqui). -->
 
-| # | Parte | Tipo | Correlação | Par na legado | Evidência | Esperado vem de | Modelos |
+| # | Parte | Tipo | Correlação | Onde na legado | Evidência | Destino | Modelos |
 |---|---|---|---|---|---|---|---|
 
 ## Conclusão
 
 <!-- A classificação em uma frase e o porquê; o que a skill conferiu e o que não (ex.: "qa-gcpro não clonado — o
-catálogo da legado não foi consultado"); as partes A CONFIRMAR que seguiram como SEM PAR, com a pergunta. -->
+catálogo da legado não foi consultado"); as partes A CONFIRMAR que seguiram como novas, com a pergunta; na MISTA,
+as partes que o testador valida no qa-gcpro. -->
 
 A PREENCHER
 

@@ -2,14 +2,15 @@
 """Gera o relatorio-dev.md — o que precisa de ajuste na funcionalidade nova, no formato do comentário para o dev.
 
 Adaptado do gerar_relatorio_dev.py do qa-gcpro (qa-paridade-legado): o mesmo formato de comentário, com as falhas
-(FAL — a entrega não faz o que o card ou um padrão decidido diz) antes das divergências da legado (DIV — só nas
-partes que a triagem deu como MESMA ou PARECIDA NA LEGADO).
+(FAL — a entrega não faz o que o card ou um padrão decidido diz) no lugar das divergências. Aqui não há comparação
+de tela com a legado; o código das DIV fica só para a cópia continuar fácil de sincronizar com o qa-gcpro (sem seção
+"Divergências" no relatório, ele não gera nada).
 
 Uso:
     python gerar_relatorio_dev.py validacoes/3101-aprovacao-de-pedido/r1-2026-12-10-fulano/relatorio.md \
-        --dev "Nome do responsável pelo card" [--ordem "FAL-02,FAL-01,DIV-01+DIV-02"]
+        --dev "Nome do responsável pelo card" [--ordem "FAL-02,FAL-01+FAL-03"]
 
---ordem põe falhas e divergências na ordem de uso da tela, em vez da gravidade; "+" junta numa só as do mesmo
+--ordem põe as falhas na ordem de uso da tela, em vez da gravidade; "+" junta numa só as do mesmo
 elemento. O que ficar de fora vai no fim, na ordem de gravidade, com aviso. A correspondência ("Falha 01 = FAL-02…")
 sai impressa e é gravada no Histórico do relatorio.md.
 
@@ -17,19 +18,18 @@ Formato:
     @<dev> Favor ajustar
     Falhas — Falha 01, 02… (da mais grave para a mais leve, ou na --ordem), com Onde, Como reproduzir, Fonte do
     esperado, Esperado e Homolog (observado), e os prints;
-    Divergências da legado — com Onde, Como reproduzir, Legado (padrão esperado) e Homolog (observado), e os prints;
     Pendentes de confirmação — as CONF ainda pendentes —, com Onde, Esperado, Homolog e a Pergunta;
     Observações — as OBS —, com Onde, Como reproduzir, Observado, Atenção, Sugestão ao dev e os prints;
     Responsividade e Ajustes visuais — do responsividade.md da qa-responsividade, se houver.
-A numeração é uma só, em sequência (Falha 01–02, Divergência 03, Confirmação 04…): a página de correções usa o número.
+A numeração é uma só, em sequência (Falha 01–02, Confirmação 03, Observação 04…): a página de correções usa o número.
 Os PAD (padrão do card de padronização, hoje o #2078) não viram item numerado: entram logo depois do "@", no bloco
 "Ajustar também conforme o card de padronização", com o par de prints de cada um.
 Card aprovado (nenhum item a ajustar nem PAD): "@<dev> Card aprovado, não há nada a ajustar.", com o "O que foi
 corrigido" da rodada anterior em ☑.
 "Como reproduzir" começa no nome da tela (sai o caminho de menu e o contexto antes dele). Os prints entram como
-"Tela legado:", "Tela homologação:" e "Padrão a seguir:"; o texto do card na coluna Esperado de uma falha não se
+"Tela homologação:" e "Padrão a seguir:"; o texto do card na coluna Esperado de uma falha não se
 repete (já está no campo Esperado). O que está conforme ou aceito não entra; referências internas (P07, CEN-05,
-relato do testador) saem, e FAL-NN / DIV-NN / CONF-NN / OBS-NN citados no texto viram a numeração do dev. Os prints
+relato do testador) saem, e FAL-NN / CONF-NN / OBS-NN citados no texto viram a numeração do dev. Os prints
 são copiados para anexos-dev/ com o número do item, na ordem do texto. Rode depois do conferir_relatorio.py sair sem
 erro. Só usa a biblioteca padrão.
 """
@@ -398,8 +398,7 @@ def main():
     destino = origem.with_name("relatorio-dev.md")
     destino.write_text("\n".join(saida).rstrip() + "\n", encoding="utf-8")
     print(f"Gerado: {destino}")
-    print(f"{len(fals)} falha(s) · {len(divs)} divergência(s) da legado · {len(confs)} pendente(s) de confirmação"
-          f" · {len(obs)} observação(ões)"
+    print(f"{len(fals)} falha(s) · {len(confs)} pendente(s) de confirmação · {len(obs)} observação(ões)"
           f" · {len(pads)} para o card de padronização · {len(resps)} de responsividade"
           f" · {len(viss)} ajuste(s) visual(is)")
     print(f"{len(anexos)} anexo(s) em {pasta}:")

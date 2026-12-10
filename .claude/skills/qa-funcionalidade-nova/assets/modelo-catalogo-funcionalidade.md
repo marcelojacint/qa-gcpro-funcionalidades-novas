@@ -13,7 +13,8 @@ fontes. Seção sem fato fica vazia.
 
 ## Correlação com a legado
 
-<!-- O que a triagem confirmou: as partes com par (tela e caminho na legado) e as sem par. -->
+<!-- O que a triagem confirmou: a correlação de contexto (onde a legado tem algo relacionado) e as partes de troca de
+tela que foram para a paridade, no qa-gcpro. Não é oráculo: aqui nada se compara com a legado. -->
 
 ## Regras confirmadas
 

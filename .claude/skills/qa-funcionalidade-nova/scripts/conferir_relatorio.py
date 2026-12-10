@@ -4,9 +4,10 @@
 Uso:
     python .claude/skills/qa-funcionalidade-nova/scripts/conferir_relatorio.py validacoes/3101-aprovacao-de-pedido/r1-2026-12-10-fulano/relatorio.md
 
-Calcula o resultado e a contagem a partir do corpo do relatório (cenários, falhas, divergências, pendências) e
+Calcula o resultado e a contagem a partir do corpo do relatório (cenários, falhas, pendências) e
 imprime a linha exata para o Resumo. Lista ERROS (impedem encerrar) e AVISOS (revisar). Sai com código 1 quando há
-erro. Só usa a biblioteca padrão.
+erro. Aqui não há comparação de tela com a legado (é da qa-paridade-legado, no qa-gcpro): DIV, fonte "Legado" e
+print PNN-legado são recusados. Só usa a biblioteca padrão.
 """
 
 import argparse
@@ -15,31 +16,30 @@ import sys
 from pathlib import Path
 
 SEVERIDADES = ["ALTA", "MÉDIA", "BAIXA"]
-TIPOS_DIV = {"AUSENTE", "DIFERENTE", "EXTRA"}
 RESULTADOS = {"CONFORME", "NÃO CONFORME", "INCONCLUSIVO"}
 CAMPOS = {
     "FAL": ["Severidade", "Cenário", "Fonte do esperado", "Onde", "Como reproduzir", "Esperado",
             "Homolog (observado)", "Outras ocorrências", "Para considerar corrigido"],
-    "DIV": ["Severidade", "Tipo", "Onde", "Como reproduzir", "Legado (padrão esperado)", "Homolog (observado)",
-            "Outras ocorrências na tela", "Para considerar corrigido"],
     "CONF": ["Onde", "Esperado", "Homolog", "Pergunta", "Decisão"],
     "PAD": ["Onde", "Padrão", "Homolog", "Card de padronização"],
     "OBS": ["Onde", "Como reproduzir", "Observado", "Sugestão ao dev"],
 }
-SECAO = {"FAL": "Falhas", "DIV": "Divergências", "CONF": "A confirmar", "PAD": "Padronização", "OBS": "Observações"}
-VAZIO = {"FAL": "Nenhuma falha registrada", "DIV": "Nenhuma divergência registrada", "CONF": "Nada a confirmar",
+SECAO = {"FAL": "Falhas", "CONF": "A confirmar", "PAD": "Padronização", "OBS": "Observações"}
+VAZIO = {"FAL": "Nenhuma falha registrada", "CONF": "Nada a confirmar",
          "PAD": "Nada para o card de padronização", "OBS": "Nenhuma observação"}
 FONTE_FAL = re.compile(r"^(Card|Padrão|Testador|Modelo)\b")
-DECISAO_CONF = re.compile(r"^(PENDENTE|ACEITO — só este card|ACEITO — todas as funcionalidades|VIROU ((?:FAL|DIV)-\d+))$")
+DECISAO_CONF = re.compile(r"^(PENDENTE|ACEITO — só este card|ACEITO — todas as funcionalidades|VIROU (FAL-\d+))$")
 STATUS_CENARIO = re.compile(
-    r"^(CONFORME|FALHA \((FAL-\d+)\)|DIVERGENTE \((DIV-\d+)\)|A CONFIRMAR \((CONF-\d+)\)|ACEITO \((CONF-\d+)\)"
+    r"^(CONFORME|FALHA \((FAL-\d+)\)|A CONFIRMAR \((CONF-\d+)\)|ACEITO \((CONF-\d+)\)"
     r"|PADRONIZAÇÃO \((PAD-\d+)\)|NÃO VERIFICADO)$"
 )
 SITUACAO_RETESTE = re.compile(
-    r"^(CORRIGIDA|PERSISTE \(((?:FAL|DIV)-\d+)\)|PARCIAL \(((?:FAL|DIV)-\d+)\)|ACEITA \((CONF-\d+)\)"
+    r"^(CORRIGIDA|PERSISTE \((FAL-\d+)\)|PARCIAL \((FAL-\d+)\)|ACEITA \((CONF-\d+)\)"
     r"|NÃO VERIFICADA|PADRONIZAÇÃO \((PAD-\d+)\))( — .*)?$"
 )
-NOME_PRINT = re.compile(r"^P(\d{2,})-(legado|homolog|padrao)-[a-z0-9-]+\.(png|jpe?g|webp|bmp)$")
+NOME_PRINT = re.compile(r"^P(\d{2,})-(homolog|padrao)-[a-z0-9-]+\.(png|jpe?g|webp|bmp)$")
+SEM_LEGADO = ("aqui não há comparação de tela com a legado — comparação de tela é da qa-paridade-legado, no "
+              "qa-gcpro")
 # "r1 FAL-03" aponta para a rodada anterior e "222 DIV-08" (ou "245 r3 CONF-06") para outro card: não precisam
 # existir neste relatório.
 REFERENCIA = re.compile(
@@ -118,6 +118,9 @@ def main():
     for nome in ("Resumo", *SECAO.values(), "Cenários", "Evidências", "Histórico"):
         if nome not in secoes:
             erros.append(f'Seção "## {nome}" não encontrada.')
+    if "Divergências" in secoes or re.search(r"^### DIV-\d+", texto, re.MULTILINE):
+        erros.append(f"Há seção Divergências ou bloco DIV: {SEM_LEGADO}. Troque por FAL (com fonte no card ou num "
+                     "padrão) ou CONF, ou leve a parte para a paridade.")
 
     triagem = pasta / "triagem.md"
     if not triagem.is_file():
@@ -138,23 +141,23 @@ def main():
         if not arquivo.exists():
             erros.append(f"Arquivo citado não existe: {alvo}")
 
-    # Prints: nome padronizado e todos citados. O par legado/homolog só existe nas partes com par na legado.
+    # Prints: nome padronizado e todos citados. Print da legado só na triagem (TNN-legado), nunca como PNN.
     dir_prints = pasta / "prints"
     lados_por_numero = {}
     if dir_prints.is_dir():
         for arquivo in sorted(dir_prints.iterdir()):
-            if arquivo.suffix.lower() not in EXTENSOES_PRINT or re.match(r"^R\d+-", arquivo.name):
-                continue  # R...: da qa-responsividade, conferidos pelo conferir_responsividade.py
+            if arquivo.suffix.lower() not in EXTENSOES_PRINT or re.match(r"^[RT]\d+-", arquivo.name):
+                continue  # R...: da qa-responsividade; T...: da triagem (citados na triagem.md)
             nome_ok = NOME_PRINT.match(arquivo.name)
+            if re.match(r"^P\d+-legado-", arquivo.name):
+                erros.append(f"prints/{arquivo.name}: {SEM_LEGADO}. Print da legado só na triagem, como TNN-legado-….")
+                continue
             if not nome_ok:
-                avisos.append(f"Print fora do padrão PNN-homolog|legado|padrao-estado: prints/{arquivo.name}")
+                avisos.append(f"Print fora do padrão PNN-homolog|padrao-estado: prints/{arquivo.name}")
             else:
                 lados_por_numero.setdefault(nome_ok.group(1), set()).add(nome_ok.group(2))
             if arquivo.resolve() not in referenciados:
                 avisos.append(f"Print não citado no relatório: prints/{arquivo.name}")
-    for numero, lados in sorted(lados_por_numero.items()):
-        if "legado" in lados and "homolog" not in lados:
-            avisos.append(f"P{numero} tem o print da legado e não o da homolog.")
 
     # Blocos.
     definidos, ordens = {}, {}
@@ -171,8 +174,9 @@ def main():
         if achados and VAZIO[prefixo] in (secoes.get(secao) or ""):
             erros.append(f'Apague a frase "{VAZIO[prefixo]}." da seção {secao}.')
 
-    por_severidade = {"FAL": {s: 0 for s in SEVERIDADES}, "DIV": {s: 0 for s in SEVERIDADES}}
-    for prefixo in ("FAL", "DIV"):
+    definidos["DIV"] = {}  # não existe aqui; a chave só evita erro ao citar "DIV-NN" de outro card
+    por_severidade = {"FAL": {s: 0 for s in SEVERIDADES}}
+    for prefixo in ("FAL",):
         indices = []
         for ident in ordens[prefixo]:
             bloco = definidos[prefixo][ident][0]
@@ -190,17 +194,10 @@ def main():
     for ident, ocorrencias in definidos["FAL"].items():
         fonte = campo(ocorrencias[0], "Fonte do esperado") or ""
         if fonte.startswith("Legado"):
-            erros.append(f"{ident}: o esperado vem da legado — é divergência (DIV), não falha.")
+            erros.append(f"{ident}: o esperado não pode vir da legado — {SEM_LEGADO}.")
         elif fonte and not FONTE_FAL.match(fonte):
             erros.append(f'{ident}: "Fonte do esperado" precisa ser Card, Padrão, Testador ou Modelo (está "{fonte}"). '
                          "Sem fonte, a diferença é CONF.")
-    for ident, ocorrencias in definidos["DIV"].items():
-        tipo = (campo(ocorrencias[0], "Tipo") or "").upper()
-        if tipo not in TIPOS_DIV:
-            erros.append(f'{ident}: tipo "{tipo}" inválido (use AUSENTE, DIFERENTE ou EXTRA).')
-    if definidos["DIV"] and correlacao.startswith("NOVA"):
-        erros.append("Há divergência da legado, mas a triagem deu a funcionalidade como NOVA (sem par): reveja a "
-                     "triagem com o testador ou troque a DIV por FAL/CONF.")
     for ident, ocorrencias in definidos["PAD"].items():
         if "![" not in ocorrencias[0]:
             erros.append(f"{ident} sem print de evidência no bloco.")
@@ -211,7 +208,7 @@ def main():
         valida = DECISAO_CONF.match(decisao)
         if not valida:
             erros.append(f'{ident}: decisão "{decisao}" inválida.')
-        elif valida.group(2) and valida.group(2) not in definidos[valida.group(2).split("-")[0]]:
+        elif valida.group(2) and valida.group(2) not in definidos["FAL"]:
             erros.append(f"{ident} diz {decisao}, mas {valida.group(2)} não existe.")
         decisoes[ident] = decisao
     conf_pendentes = sum(1 for d in decisoes.values() if d == "PENDENTE")
@@ -250,6 +247,8 @@ def main():
             esperado, fonte = linha[col["Esperado"]], linha[col["Fonte"]]
             if not fonte:
                 erros.append(f"{ident} sem fonte do esperado.")
+            elif fonte.startswith("Legado"):
+                erros.append(f"{ident}: fonte \"Legado\" — {SEM_LEGADO}.")
             if situacao == "NÃO VERIFICADO":
                 nao_verificados += 1
                 if "Homolog" in col and not linha[col["Homolog"]]:
@@ -271,24 +270,22 @@ def main():
                 citados.add(valido.group(2))
                 if fonte.startswith("Sem fonte"):
                     erros.append(f"{ident}: falha sem fonte do esperado — é CONF.")
-            elif valido.group(3):
-                citados.add(valido.group(3))
-            elif valido.group(4) and decisoes.get(valido.group(4), "PENDENTE") != "PENDENTE":
+            elif valido.group(3) and decisoes.get(valido.group(3), "PENDENTE") != "PENDENTE":
                 (erros if encerrada else avisos).append(
-                    f"{ident} ainda está A CONFIRMAR, mas {valido.group(4)} já foi decidida ({decisoes[valido.group(4)]}).")
-            elif valido.group(5) and not decisoes.get(valido.group(5), "").startswith("ACEITO"):
-                erros.append(f"{ident} marcado ACEITO, mas {valido.group(5)} não foi aceita.")
-            elif valido.group(6):
-                citados.add(valido.group(6))
-    for ident in [*definidos["FAL"], *definidos["DIV"], *definidos["PAD"]]:
+                    f"{ident} ainda está A CONFIRMAR, mas {valido.group(3)} já foi decidida ({decisoes[valido.group(3)]}).")
+            elif valido.group(4) and not decisoes.get(valido.group(4), "").startswith("ACEITO"):
+                erros.append(f"{ident} marcado ACEITO, mas {valido.group(4)} não foi aceita.")
+            elif valido.group(5):
+                citados.add(valido.group(5))
+    for ident in [*definidos["FAL"], *definidos["PAD"]]:
         if ident not in citados:
             avisos.append(f"{ident} não aparece no Status de nenhum cenário.")
 
     # Rodada anterior: todo item antigo tem situação; o que persiste mantém o número; o novo continua a numeração.
-    antigos, persistentes = {"FAL": set(), "DIV": set()}, set()
+    antigos, persistentes = {"FAL": set()}, set()
     for _, linhas in tabelas(secoes.get("Rodada anterior")):
         for linha in linhas:
-            origem = re.match(r"r\d+\s+((FAL|DIV|CONF)-\d+)", linha[0])
+            origem = re.match(r"r\d+\s+((FAL|CONF)-\d+)", linha[0])
             if not origem or len(linha) < 2:
                 continue
             antigo, tipo, situacao = origem.group(1), origem.group(2), linha[1]
@@ -315,7 +312,7 @@ def main():
                     erros.append(f'Rodada anterior: {antigo} pendente deve ficar "REAPRESENTADA ({antigo})".')
                 elif valida.group(1) != antigo:
                     erros.append(f"Rodada anterior: {antigo} reapresentada como {valida.group(1)} (mantenha o número).")
-    for tipo in ("FAL", "DIV"):
+    for tipo in ("FAL",):
         if not antigos[tipo]:
             continue
         maior = max(int(i.split("-")[1]) for i in antigos[tipo])
@@ -325,8 +322,8 @@ def main():
             elif ident not in antigos[tipo] and int(ident.split("-")[1]) <= maior:
                 erros.append(f"{ident} é novo: continue a numeração depois de {tipo}-{maior:02d}.")
 
-    total_fal, total_div = len(definidos["FAL"]), len(definidos["DIV"])
-    if total_fal or total_div:
+    total_fal = len(definidos["FAL"])
+    if total_fal:
         esperado_resultado = "NÃO CONFORME"
     elif conf_pendentes or nao_verificados:
         esperado_resultado = "INCONCLUSIVO"
@@ -338,8 +335,6 @@ def main():
         return f"(ALTA: {s['ALTA']} · MÉDIA: {s['MÉDIA']} · BAIXA: {s['BAIXA']})"
 
     partes = [f"{plural(total_fal, 'falha', 'falhas')} {por('FAL')}"]
-    if total_div or correlacao.startswith("MISTA"):
-        partes.append(f"{plural(total_div, 'divergência da legado', 'divergências da legado')} {por('DIV')}")
     partes.append(plural(conf_pendentes, "item a confirmar pendente", "itens a confirmar pendentes"))
     partes.append(f"{total - nao_verificados} de {plural(total, 'cenário verificado', 'cenários verificados')}")
     linha_contagem = "**Contagem:** " + " · ".join(partes)
@@ -354,7 +349,7 @@ def main():
             erros.append(f'O Resumo precisa abrir com "**Resultado:** {esperado_resultado} — <frase>".')
         if linha_contagem not in resumo:
             erros.append("A linha de contagem do Resumo não bate com o corpo do relatório (use a linha abaixo).")
-        for prefixo in ("FAL", "DIV"):
+        for prefixo in ("FAL",):
             for ident in ordens[prefixo]:
                 severidade = (campo(definidos[prefixo][ident][0], "Severidade") or "").upper()
                 if f"{ident} ({severidade})" not in resumo:

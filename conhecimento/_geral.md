@@ -18,8 +18,8 @@ responsividade só na homolog; moeda numa linha; botões e categorias no celular
 mudar o sentido; unidade de negócio pelo nome curto; ordem das listas livre; melhoria com critério; sair sem salvar
 sem confirmação; maiúsculas só na exibição; filtros sempre visíveis e "Total: N registro(s)"; paginação; data
 impossível no "Buscar"; relatório vazio com cabeçalho e aviso; impressões no modelo das telas novas; desvio de
-formato que se repete vai para o #2078. As que comparam com a legado valem só nas partes que a triagem deu como
-MESMA ou PARECIDA NA LEGADO.
+formato que se repete vai para o #2078. As que comparam com a legado não se aplicam aqui: nas funcionalidades novas
+não há comparação de tela com a legado.
 
 Elas ficam só lá, para não haver duas versões: leia o arquivo de lá a cada validação (as skills dizem quando). Uma
 decisão daqui que contradiga uma de lá: avise o testador — quem decide é ele, e a decisão fica registrada aqui, com
@@ -32,13 +32,16 @@ passa a valer para todo mundo. Antes de gravar, procure regra igual ou contrári
 do qa-gcpro.
 
 - **Toda funcionalidade nova começa pela triagem de correlação com a legado.** Antes de testar, a
-  `qa-triagem-legado` divide o card em partes e procura o par de cada uma na legado; o card é PARIDADE (vai para o
-  qa-gcpro), MISTA ou NOVA. Correlação sem evidência fica "A CONFIRMAR". *(marcelojacint, 2026-12-10, criação do
-  repositório)*
-- **Correlação parcial se confere aqui, numa validação só.** Na funcionalidade MISTA, a parte com par na legado se
-  confere na `qa-funcionalidade-nova`, com o esperado tirado da legado e o catálogo `padroes-legado/` do qa-gcpro
-  como referência (só leitura); a parte nova, pelos cenários do card. Um relatório e um retorno ao dev por rodada.
-  *(marcelojacint, 2026-12-10, criação do repositório)*
+  `qa-triagem-legado` divide o card em partes e verifica se cada uma tem correlação com a legado; o card é PARIDADE
+  (vai para o qa-gcpro), MISTA ou NOVA. Pode haver correlação ou não — as duas são normais. Correlação sem evidência
+  fica "A CONFIRMAR". *(marcelojacint, 2026-12-10, criação do repositório)*
+- **Aqui não há comparação de tela com a legado — só se há correlação.** A legado serve apenas para a triagem dizer
+  se existe correlação. A parte que é troca de tela da legado é comparação de tela e vai para a `qa-paridade-legado`,
+  no qa-gcpro, que já é a skill apropriada; a correlação que não é troca de tela fica registrada como contexto e não é
+  oráculo. Nenhum cenário daqui tem a legado como fonte do esperado, e não existe DIV neste repositório.
+  *(marcelojacint, 2026-12-10 — "nessa skill não existe comparação de tela com legado, apenas se a correlação"; "se for
+  comparação de tela a skill apropriada já está pronta". Substitui a decisão do mesmo dia "Correlação parcial se
+  confere aqui, numa validação só", que comparava as partes com par na legado dentro desta skill.)*
 - **Repositório do time, skills no próprio repositório.** As skills ficam em `.claude/skills/` e as decisões aqui:
   quem clona recebe tudo. O que vale para o time não fica só na memória de uma máquina. *(marcelojacint, 2026-12-10,
   criação do repositório)*

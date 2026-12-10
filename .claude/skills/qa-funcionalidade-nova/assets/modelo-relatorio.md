@@ -10,7 +10,6 @@
 | Data | {{data}} |
 | Rodada | {{rodada}} |
 | Homolog | {{homolog}} |
-| Legado | {{legado}} |
 | Status | EM ANDAMENTO |
 | Resultado | A PREENCHER |
 
@@ -20,24 +19,24 @@
 
 **Contagem:** A PREENCHER
 
-<!-- No encerramento: o resultado em uma frase (a entrega faz ou não o que o card pediu, no padrão das telas novas
-e, nas partes com par, como a legado), a linha de contagem exatamente como o conferir_relatorio.py imprime e uma
+<!-- No encerramento: o resultado em uma frase (a entrega faz ou não o que o card pediu, no padrão das telas novas),
+a linha de contagem exatamente como o conferir_relatorio.py imprime e uma
 lista com:
 - uma linha por falha, da mais grave para a mais leve: "- FAL-01 (ALTA) — título";
-- uma linha por divergência da legado: "- DIV-01 (MÉDIA) — título";
 - uma linha por item a confirmar pendente: "- Pendente de decisão: CONF-01 — título";
 - os PAD: "- Padrão do card 2078, cobrado neste card: PAD-01 — título";
 - o que ficou sem verificar, com o motivo: "- Não verificados: CEN-07, CEN-09 (sem pedido faturado na base)";
 - a correlação que ficou em aberto: "- Correlação com a legado não confirmada: <parte> (CEN-NN) — testada só pelo card";
-- a correlação que mudou durante a validação: "- Triagem corrigida: <parte>, SEM PAR → PARECIDA NA LEGADO";
-- no reteste, as corrigidas: "- Corrigidas da rodada anterior: r1 FAL-02, r1 DIV-01";
+- a correlação que mudou durante a validação: "- Triagem corrigida: <parte>, SEM CORRELAÇÃO → TROCA DE TELA (foi para a
+  paridade, no qa-gcpro)";
+- no reteste, as corrigidas: "- Corrigidas da rodada anterior: r1 FAL-02, r1 FAL-04";
 - por último, a responsividade: "- Responsividade: <RESULTADO> — <contagem do conferir_responsividade.py>". -->
 
 ## Falhas
 
 <!-- A entrega não faz o que o card (ou um padrão já decidido pelo time) diz que deve fazer. Uma seção por falha, da
 mais grave para a mais leve. Falha precisa de fonte: sem critério do card nem padrão decidido que diga o esperado,
-é CONF. Diferença em relação à legado, numa parte com par, é DIV (seção abaixo), não FAL. Modelo:
+é CONF. Aqui não há comparação com a legado: o esperado nunca vem dela. Modelo:
 
 ### FAL-NN — <o quê e onde, em poucas palavras>
 
@@ -65,36 +64,11 @@ Na coluna Esperado vai o texto do card, ou o print de uma tela nova que já segu
 <!-- Apague a frase abaixo ao registrar a primeira falha. -->
 Nenhuma falha registrada.
 
-## Divergências
-
-<!-- Só nas partes que a triagem deu como MESMA ou PARECIDA NA LEGADO: a homolog sem algo que a legado tem ou faz,
-ou (PARECIDA) com outro resultado para o mesmo registro. Mesmo formato da qa-paridade-legado (qa-gcpro). Modelo:
-
-### DIV-NN — <o quê e onde>
-
-- **Severidade:** ALTA | MÉDIA | BAIXA
-- **Tipo:** AUSENTE | DIFERENTE | EXTRA
-- **Cenário:** CEN-NN
-- **Onde:** <elemento e área da tela> (evidência P02)
-- **Como reproduzir:** <caminho e passos, iguais nas duas telas, com o registro usado>
-- **Legado (padrão esperado):** <o que a legado tem/faz, com os textos literais entre aspas>
-- **Homolog (observado):** <o que a homolog tem/faz>
-- **Outras ocorrências na tela:** <todo lugar com o mesmo desvio, ou "nenhuma">
-- **Para considerar corrigido:** <critério verificável>
-
-| Legado | Homolog |
-|---|---|
-| ![P02 legado](prints/P02-legado-estado.png) | ![P02 homolog](prints/P02-homolog-estado.png) |
--->
-
-<!-- Apague a frase abaixo ao registrar a primeira divergência. -->
-Nenhuma divergência registrada.
-
 ## A confirmar
 
-<!-- O que o card não diz e pode ter mais de um jeito certo, o que pode ser intencional (a homolog faz diferente
-da legado e pode ser melhoria) e o que o card e a legado dizem de jeitos opostos. Quem decide é o testador (que
-pode perguntar ao dev ou ao gestor). Modelo:
+<!-- O que o card não diz e pode ter mais de um jeito certo, o que pode ser intencional (a entrega faz algo que o card
+não pediu) e a dúvida que a correlação registrada na triagem levanta ("a legado fazia de outro jeito; o card não diz").
+Quem decide é o testador (que pode perguntar ao dev ou ao gestor). Modelo:
 
 ### CONF-NN — <a questão>
 
@@ -103,10 +77,10 @@ pode perguntar ao dev ou ao gestor). Modelo:
 - **Esperado:** <o que se esperava e de onde — ou "o card não diz">
 - **Homolog:** <o que a homolog faz>
 - **Por que pode ser intencional:** <opcional>
-- **Pergunta:** <pergunta objetiva; quando a homolog acrescenta ou troca algo da legado, "é melhoria?">
+- **Pergunta:** <pergunta objetiva: "o card pede X ou Y?", "isso foi pedido?">
 - **Aguardando:** <opcional: de quem depende a resposta>
 - **Melhoria:** <só se o testador disse que é melhoria: sim — quem decidiu, data>
-- **Decisão:** PENDENTE | ACEITO — só este card | ACEITO — todas as funcionalidades | VIROU FAL-NN | VIROU DIV-NN
+- **Decisão:** PENDENTE | ACEITO — só este card | ACEITO — todas as funcionalidades | VIROU FAL-NN
 -->
 
 <!-- Apague a frase abaixo ao registrar o primeiro item a confirmar. -->
@@ -159,28 +133,28 @@ Nenhuma observação.
 {{secao_rodada_anterior}}
 ## Cenários
 
-<!-- Os cenários nascem da triagem (triagem.md): os critérios do card, as partes com par na legado e os modelos de
-teste (modelos-de-teste/). Uma tabela por parte da funcionalidade (### <parte>), a primeira sempre a do
-discriminante. Uma linha por cenário; o ID (CEN-NN) não muda entre rodadas.
+<!-- Os cenários nascem da triagem (triagem.md): os critérios do card, os padrões das telas novas e os modelos de
+teste (modelos-de-teste/) — nenhum compara com a legado; a parte que é troca de tela foi para a qa-paridade-legado.
+Uma tabela por parte da funcionalidade (### <parte>), a primeira sempre a do discriminante. Uma linha por cenário; o ID (CEN-NN) não muda entre rodadas.
 
 | ID | Cenário | Fonte | Esperado | Homolog | Evidência | Status |
 |---|---|---|---|---|---|---|
 | CEN-01 | (exemplo) Menu "Comercial > Pedido > Aprovação" aparece | Card (crit. 1) | item "Aprovação" no menu | — | | NÃO VERIFICADO |
 | CEN-02 | (exemplo) "SALVAR" sem "Vendedor" (grava) | Card (crit. 3) | barra com "Informe o vendedor." | salvou sem aviso | P04 | FALHA (FAL-01) |
-| CEN-03 | (exemplo) Data de emissão na grid | Legado (Pedido) | dd/mm/aaaa | dd/mm/aaaa | P02 | CONFORME |
+| CEN-03 | (exemplo) Valor na grid | Padrão (moeda numa linha) | "R$ 1.234,56" numa linha | numa linha | P02 | CONFORME |
 
-Fonte: Card (crit. N) · Card (descrição) · Legado (<tela>) · Padrão (<decisão>) · Modelo (<arquivo>) · Testador ·
+Fonte: Card (crit. N) · Card (descrição) · Padrão (<decisão>) · Modelo (<arquivo>) · Testador · Triagem (A CONFIRMAR) ·
 Sem fonte. O Esperado é escrito ANTES de executar, um desfecho só, com o texto literal da tela; sem fonte, é a
 hipótese, marcada "(hipótese)" — e o que a contrariar vira CONF, não falha.
 Cenário que grava leva "(grava)" no texto.
-Status: CONFORME · FALHA (FAL-NN) · DIVERGENTE (DIV-NN) · A CONFIRMAR (CONF-NN) · ACEITO (CONF-NN) ·
-PADRONIZAÇÃO (PAD-NN) · NÃO VERIFICADO (motivo na coluna Homolog).
+Status: CONFORME · FALHA (FAL-NN) · A CONFIRMAR (CONF-NN) · ACEITO (CONF-NN) · PADRONIZAÇÃO (PAD-NN) ·
+NÃO VERIFICADO (motivo na coluna Homolog).
 Barra vertical dentro do texto de uma célula se escreve "\|". -->
 {{cenarios}}
 ## Evidências
 
-<!-- Um bloco por estado ou ação, com os prints dele. Prints: PNN-homolog-<estado>.png; numa parte com par na
-legado, o par PNN-legado-<estado>.png; o padrão a seguir (outra tela nova), PNN-padrao-<estado>.png. Modelo:
+<!-- Um bloco por estado ou ação, com os prints dele. Prints: PNN-homolog-<estado>.png; o padrão a seguir (outra tela
+nova que já o segue), PNN-padrao-<estado>.png. O print da triagem (TNN-legado-…) é citado na triagem.md. Modelo:
 
 ### P04 — <estado ou ação: ex. salvar sem vendedor>
 

@@ -7,11 +7,11 @@ validacoes/
   3101-aprovacao-de-pedido/
     r1-2026-12-10-fulano/      # rodada 1
       triagem.md               # correlação com a legado: PARIDADE, MISTA ou NOVA
-      relatorio.md             # cenários, falhas, divergências, pendências e resultado
+      relatorio.md             # cenários, falhas, pendências e resultado (sem comparação com a legado)
       responsividade.md        # janela menor, tablet e celular, só na homolog
       relatorio-dev.md         # o retorno ao dev (comentário do Azure)
       checklist-dev.json       # o checklist dos ajustes, para a página de correções
-      prints/                  # P01-homolog-....png, P02-legado-....png, R01-homolog-...-390.png
+      prints/                  # P01-homolog-....png, P02-padrao-....png, T01-legado-... (triagem), R01-homolog-...-390.png
       comparacoes/             # as imagens dos achados, em painéis
       anexos-dev/              # os prints do relatorio-dev.md, na ordem do texto
     r2-2026-12-17-ciclana/     # rodada 2 (reteste depois da correção)

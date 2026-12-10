@@ -6,7 +6,7 @@ mesmo jeito. Scripts copiados de lá, com as falhas (FAL) acrescentadas.
 ## 1. Gerar o rascunho
 
 ```
-python .claude/skills/qa-funcionalidade-nova/scripts/gerar_relatorio_dev.py <relatorio.md> --dev "<responsável pelo card>" [--ordem "FAL-02,FAL-01,DIV-01+DIV-02"]
+python .claude/skills/qa-funcionalidade-nova/scripts/gerar_relatorio_dev.py <relatorio.md> --dev "<responsável pelo card>" [--ordem "FAL-02,FAL-01+FAL-03"]
 ```
 
 - O responsável vem do card no Azure (só leitura) ou da `triagem.md`.
@@ -14,14 +14,14 @@ python .claude/skills/qa-funcionalidade-nova/scripts/gerar_relatorio_dev.py <rel
   impressão); "+" junta itens do mesmo elemento. A correspondência ("Falha 01 = FAL-02…") vai para o Histórico.
 - Saída: `relatorio-dev.md` — "@<dev> Favor ajustar"; os PAD no topo ("Ajustar também conforme o card de
   padronização", com o par de prints); **Falhas** (Falha 01, 02… com Onde, Como reproduzir, Fonte do esperado,
-  Esperado, Homolog e os prints); **Divergências da legado**; **Pendentes de confirmação** (com a Pergunta);
+  Esperado, Homolog e os prints); **Pendentes de confirmação** (com a Pergunta);
   **Observações**; e os itens da `qa-responsividade`. Uma numeração só, em sequência. Prints copiados para
   `anexos-dev/` na ordem do texto.
 
 ## 2. Revisar para quem vai ler
 
 O que o script grava é rascunho. Reescreva como uma pessoa explicaria ao dev, em frases corridas; mantenha o título
-de cada item no formato `**Falha NN: título**` (`**Divergência NN: …**`, `**Confirmação NN: …**`…) — é por ele que
+de cada item no formato `**Falha NN: título**` (`**Confirmação NN: …**`, `**Observação NN: …**`…) — é por ele que
 os scripts seguintes separam os itens. No reteste, comece por "O que foi corrigido" ([reteste.md](reteste.md)).
 Mudou a ordem à mão? Gere de novo com `--ordem`, para `anexos-dev/` acompanhar.
 

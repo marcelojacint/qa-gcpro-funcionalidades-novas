@@ -15,8 +15,9 @@ trabalho ou na VM), `componentes-homolog` (aviso, confirmação, grid, paginaç�
 
 - **Troca de endereço ou de login dos ambientes** → revalidar `depende-de: ambientes` (e a tabela do `navegador.md`).
 - **Legado desligada, aposentada ou movida para fora da rede** → toda entrada `depende-de: legado-rede` e o passo 5.4
-  da triagem; sem legado, a parte PARECIDA passa a depender só do catálogo e dos prints antigos do mesmo card.
-- **Bancos separados entre legado e homolog** → `depende-de: mesmo-banco` (o "mesmo registro nas duas" deixa de valer).
+  da triagem; sem legado, a correlação passa a depender só do catálogo e do testador.
+- **Bancos separados entre legado e homolog** → `depende-de: mesmo-banco` (o aviso de que o gravado na homolog aparece na
+  legado deixa de valer).
 - **Componente novo de aviso, confirmação ou grid nas telas novas** → `depende-de: componentes-homolog` e os
   "Tropeços conhecidos" do `navegador.md`.
 - **Reorganização do `padroes-legado/` no qa-gcpro** → `depende-de: catalogo-qa-gcpro` e o `buscar_par_legado.py`.
@@ -47,7 +48,6 @@ quitar; a montagem dos cenários seguinte propõe absorvê-la se cair no escopo 
 |---|---|---|---|
 | Controle negativo de permissão (usuário sem a permissão) | tem ação restrita a perfil | 0 | — |
 | Persistência reaberta (reabrir e conferir campo a campo) | grava | 0 | — |
-| Resultado igual ao da legado com o mesmo registro | tem parte PARECIDA NA LEGADO | 0 | — |
 | Impressão lida em todas as páginas | gera PDF | 0 | — |
 | Responsividade (1366, tablet, celular) | tem tela nova ou mudada | 0 | — |
 | Celular físico (não emulado) | tem tela que o usuário usa no celular | 0 | — |

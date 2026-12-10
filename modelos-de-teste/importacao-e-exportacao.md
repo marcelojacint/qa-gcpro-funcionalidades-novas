@@ -24,5 +24,5 @@ antes, um por cenário, numa pasta do scratchpad (fora do repositório), com nom
 ## Armadilhas do GCPro
 
 - **Importar grava em massa:** peça o OK com a contagem de registros e como desfazer (excluir os importados pelo
-  prefixo `QA`). Na legado, só até a pré-visualização, sem confirmar.
+  prefixo `QA`).
 - **Arquivo de teste não vai para o repositório** se tiver dado pessoal real; use dados inventados com prefixo `QA`.

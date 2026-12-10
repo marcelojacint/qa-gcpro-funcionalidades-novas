@@ -15,7 +15,7 @@ OK do testador a cada vez.
 
 | # | Cenário | Esperado típico | Fonte |
 |---|---|---|---|
-| F01 | Gerar o documento a partir do registro de origem (pedido, venda) | dados do registro no documento: cliente, itens, valores, impostos | Card / Legado |
+| F01 | Gerar o documento a partir do registro de origem (pedido, venda) | dados do registro no documento: cliente, itens, valores, impostos | Card |
 | F02 | Pré-visualizar antes de transmitir, se houver | o mesmo conteúdo que será transmitido | Card |
 | F03 | Transmitir (grava, envia para fora) | autorizado; número, chave e protocolo gravados e exibidos | Card |
 | F04 | Rejeição (dado que a SEFAZ recusa, ex.: cliente sem IE onde exige) | a mensagem da rejeição na tela, legível; o documento fica em situação que permite corrigir | Card / Modelo |
@@ -26,7 +26,7 @@ OK do testador a cada vez.
 | F09 | Cancelar fora do prazo, ou documento em situação que não permite | barra com aviso | Card / Modelo |
 | F10 | DANFE/DACCE: imprimir e conferir com os dados autorizados | iguais ao XML autorizado | Modelo |
 | F11 | Enviar por e-mail | chega ao endereço de teste com o PDF e o XML | Card |
-| F12 | Efeito no registro de origem (pedido faturado, estoque baixado) | uma vez, no valor certo | Card / Legado |
+| F12 | Efeito no registro de origem (pedido faturado, estoque baixado) | uma vez, no valor certo | Card |
 | F13 | Integração: o mesmo registro enviado duas vezes; resposta de erro do parceiro | sem duplicar; erro registrado e visível | Modelo |
 
 ## Armadilhas do GCPro

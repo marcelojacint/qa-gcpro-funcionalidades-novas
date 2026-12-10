@@ -1,11 +1,11 @@
 ---
 name: qa-funcionalidade-nova
 description: >-
-  QA de funcionalidade nova do GCPro (o que não existia na legado, ou só existia em parte): a partir da triagem
-  de correlação com a legado (qa-triagem-legado), monta os cenários — critérios do card, partes com par na legado e
-  modelos de teste —, conduz o teste na homolog um passo por vez, com o esperado escrito antes de cada passo,
-  registra falhas (FAL), divergências da legado (DIV), itens a confirmar (CONF), padronização (PAD) e observações
-  (OBS), chama a qa-responsividade no fim e gera o retorno ao dev no formato do comentário do Azure, numa pasta
+  QA de funcionalidade nova do GCPro, sem comparação de tela com a legado (comparação de tela é da
+  qa-paridade-legado, no qa-gcpro): a partir da triagem de correlação (qa-triagem-legado), monta os cenários —
+  critérios do card, padrões das telas novas e modelos de teste —, conduz o teste na homolog um passo por vez, com o
+  esperado escrito antes de cada passo, registra falhas (FAL), itens a confirmar (CONF), padronização (PAD) e
+  observações (OBS), chama a qa-responsividade no fim e gera o retorno ao dev no formato do comentário do Azure, numa pasta
   versionada por card. Use SEMPRE que neste repositório houver validação de funcionalidade nova em andamento ou a
   abrir depois da triagem: montar ou revisar os cenários, mandar o próximo passo, analisar prints ou o que o
   testador relatou, registrar um achado, retestar um card que voltou do dev, retomar ou complementar uma
@@ -15,15 +15,16 @@ description: >-
 
 # Funcionalidade nova — GCPro
 
-Paridade (no `qa-gcpro`) pergunta se a tela nova faz tudo o que a legado faz. Aqui a pergunta é outra: **a entrega
-faz o que o card pediu, no padrão das telas novas — e, onde já existia algo na legado, sem perder o que a legado
-fazia?** Não há uma tela inteira para copiar; o esperado de cada cenário vem de uma fonte, e a fonte decide o que
-um desvio vira:
+Aqui a pergunta é: **a entrega faz o que o card pediu, no padrão das telas novas?** **Não há comparação de tela com
+a legado.** A legado só entrou na triagem, para dizer se há correlação; a parte que é troca de tela foi para a
+`qa-paridade-legado`, no qa-gcpro — a skill apropriada para comparar telas já está pronta lá. A correlação que ficou
+registrada aqui (`COM CORRELAÇÃO`) é contexto, não oráculo.
+
+O esperado de cada cenário vem de uma fonte, e a fonte decide o que um desvio vira:
 
 | Fonte do esperado | De onde | Desvio vira |
 |---|---|---|
 | **Card** | critério de aceite, descrição, comentário do dev que fixa a regra | `FAL` |
-| **Legado** | parte que a triagem deu como `MESMA` ou `PARECIDA NA LEGADO` | `DIV` (critério da paridade) |
 | **Padrão** | decisão do time sobre as telas novas, item do #2078 | `FAL`, ou `PAD` se for formato/componente do #2078 |
 | **Modelo** | regra universal de um modelo de teste: sem erro do sistema, sem dado perdido, sem gravar inválido | `FAL` |
 | **Testador** | regra de negócio que o testador informou | `FAL` |
@@ -85,23 +86,22 @@ Scripts: só biblioteca padrão do Python, rodados da raiz do repositório (`pyt
    - Complementar uma validação encerrada, sem mexida do dev (print que faltou, decisão que chegou): `--reabrir`.
 3. **Ler:** "Avisos para um testador" e "Decisões do time" de `conhecimento/_geral.md` (aviso para quem está testando:
    mostre antes de tudo); as "Decisões do time" do `_geral.md` do qa-gcpro; `evolucao/aprendizados.md` (regras
-   promovidas, terreno do GCPro e débito de cobertura); o catálogo da funcionalidade, se existir; e, nas partes com
-   par na legado, o `padroes-legado/<tela>.md` do qa-gcpro de cada uma. Retomada em conversa nova relê tudo isso.
+   promovidas, terreno do GCPro e débito de cobertura); e o catálogo da funcionalidade, se existir. Retomada em
+   conversa nova relê tudo isso.
 4. **Achados conhecidos:** leia em `conhecimento/achados-conhecidos.md` as entradas da área do card. Se um reaparecer,
    é ocorrência do achado conhecido, não falha nova deste card.
 
-### Modo: prints, navegador ou híbrido
+### Modo: prints ou navegador
 
-Com o Playwright na sessão, pergunte como seguir: `prints` (o testador opera e manda prints), `navegador` (você opera
-a homolog — e a legado, nas partes com par, só na rede do trabalho ou na VM) ou `híbrido` (você opera a homolog; os
-prints da legado vêm do testador). Sem Playwright, `prints`, sem perguntar. Antes da primeira ação no navegador, leia
-[references/navegador.md](references/navegador.md): o que a escolha autoriza, o que pede OK a cada vez, ambientes e
+Com o Playwright na sessão, pergunte como seguir: `prints` (o testador opera e manda prints) ou `navegador` (você
+opera a homolog). A legado não entra na validação. Sem Playwright, `prints`, sem perguntar. Antes da primeira ação no
+navegador, leia [references/navegador.md](references/navegador.md): o que a escolha autoriza, o que pede OK a cada vez, ambientes e
 login, como medir sem se enganar. **Nada de navegador, login ou chamada autenticada sem o OK do testador.**
 
 Prints que o testador manda (Win+Shift+S e Ctrl+V no chat, ou arrastados para `entrada/`):
 `python .claude/skills/qa-funcionalidade-nova/scripts/buscar_prints.py --desde "<AAAA-MM-DD HH:MM>"` (ou
 `--so-entrada`), abra cada candidato, case com o que foi enviado e copie para `prints/` como
-`PNN-homolog-<estado>.png` (`PNN-legado-…` na parte com par; `PNN-padrao-…` para a tela nova que já segue o padrão).
+`PNN-homolog-<estado>.png` (`PNN-padrao-…` para outra tela nova que já segue o padrão).
 Da `entrada/`, mova; das pastas pessoais, copie. Registre o mapeamento no Histórico. Item só se marca com o print
 salvo ou com relato explícito do testador.
 
@@ -113,21 +113,20 @@ resumo, a partir da `triagem.md`:
 1. **Discriminante primeiro** (`CEN-01`): algo que só existe com a entrega. Ausente na homolog → a entrega não
    chegou; o resto espera, e nada vira falha.
 2. **Um ou mais cenários por critério do card**, dividindo critério composto ("salva e envia e-mail" são dois).
-3. **Partes com par na legado:** o inventário só do que a parte toca (campos, colunas, mensagens, validações,
-   resultado), com o esperado tirado da legado — o mesmo jeito do checklist da paridade.
-4. **Modelos de teste** de cada parte (`modelos-de-teste/`, indicados na triagem): os cenários que o card não
+3. **Modelos de teste** de cada parte (`modelos-de-teste/`, indicados na triagem): os cenários que o card não
    escreveu mas que toda funcionalidade daquele tipo precisa (obrigatório, inválido, limite, permissão, persistência,
    impressão). Tire os que não se aplicam; não invente regra de negócio — sem fonte, o esperado é pergunta.
-5. **Transversal das telas novas** (`modelos-de-teste/transversal-telas-novas.md`) para toda parte com tela.
-6. **Débito de cobertura:** dimensão com 3 ou mais rodadas sem medir (`evolucao/aprendizados.md`) que cai
+4. **Transversal das telas novas** (`modelos-de-teste/transversal-telas-novas.md`) para toda parte com tela.
+5. **Débito de cobertura:** dimensão com 3 ou mais rodadas sem medir (`evolucao/aprendizados.md`) que cai
    naturalmente no escopo deste card (ele grava, imprime, tem permissão…) — proponha absorvê-la nesta rodada, com os
    cenários que a medem. Não force dimensão que o card não toca.
-7. **Correlação em aberto:** parte que a triagem deixou `A CONFIRMAR` ganha o cenário "Conferir se a legado tem
-   <a parte>" (fonte `Triagem (A CONFIRMAR)`), que só fecha com a resposta do testador ou com a legado vista.
+6. **Correlação em aberto:** parte que a triagem deixou `A CONFIRMAR` ganha o cenário "Conferir se a legado tem
+   <a parte>" (fonte `Triagem (A CONFIRMAR)`), que só fecha com a resposta do testador ou com a legado vista — para
+   saber se há correlação (e se a parte é troca de tela), nunca para comparar.
 
 Escreva na seção Cenários, uma tabela por parte (`### <parte>`), com o **Esperado escrito antes de executar**: um
 desfecho só, com o texto literal da tela quando houver. Cenário que grava leva "(grava)". Diga ao testador numa linha
-o tamanho ("montei 22 cenários: 9 do card, 6 da legado, 7 dos modelos") e mostre a lista **uma vez**, curta (ID ·
+o tamanho ("montei 22 cenários: 11 do card, 7 dos modelos, 4 dos padrões") e mostre a lista **uma vez**, curta (ID ·
 cenário · fonte), perguntando se falta algo que ele sabe do negócio — numa funcionalidade nova, ele é quem conhece o
 uso. Depois disso, siga.
 
@@ -151,7 +150,7 @@ O que ignorar:   <o que é livre (layout) ou já está registrado (FAL-NN, AC-NN
 - Próximo passo só depois do resultado do atual (print ou relato). Se o testador fez outra coisa, aproveite e repita
   no passo seguinte o que faltou.
 - Passo que grava diz isso, com o registro de teste (prefixo `QA`) e como desfazer. Legado e homolog usam o mesmo
-  banco: o que se grava numa aparece na outra. **A legado é só leitura** — o teste que grava se faz na homolog.
+  banco: o que se grava na homolog aparece também na legado.
 - Ação destrutiva (excluir, cancelar, estornar) só num registro criado para o teste, nunca na massa de outro uso.
 - Linhas curtas, quebradas com recuo.
 
@@ -163,19 +162,19 @@ gravam" de `references/navegador.md`).
 ```
 Achado <N>: <título curto>
 Onde:      <tela → caminho até o ponto>
-Esperado:  <o que deveria — e a fonte: crit. 3 do card · legado (tela X) · padrão (decisão Y)>
+Esperado:  <o que deveria — e a fonte: crit. 3 do card · padrão (decisão Y) · modelo · testador>
 Homolog:   <o que acontece>
 Proposta:  FAL <ALTA|MÉDIA|BAIXA> — <o que o usuário perde>
-           (ou DIV <sev.> — parte com par na legado; CONF — <pergunta>; PAD — #2078 "<item>"; OBS — visual)
-Prints:    <comparação aberta> · <print da homolog> · <print da legado ou do padrão, se houver>
+           (ou CONF — <pergunta>; PAD — #2078 "<item>"; OBS — visual)
+Prints:    <imagem do achado aberta> · <print da homolog> · <print do padrão, se houver>
 ```
 
 - Monte a imagem em `comparacoes/` da pasta da validação, em painéis, com o ponto contornado em vermelho e, quando
-  houver, o modelo a seguir em verde (legado, ou tela nova que segue o padrão):
+  a fonte é um padrão, a tela nova que já o segue em verde:
   `python .claude/skills/qa-funcionalidade-nova/scripts/montar_comparacao.py <pasta>/comparacoes/<nome>.png --config <json> --abrir`.
   Falha cuja fonte é o card: um painel da homolog, com o critério do card no texto do painel. Sem a imagem à vista,
   não peça decisão; a decisão vem escrita no chat.
-- Respostas: "validar <severidade>" → FAL (ou DIV); "pergunta ao dev" → CONF `PENDENTE`; "é melhoria (aceitar)" →
+- Respostas: "validar <severidade>" → FAL; "pergunta ao dev" → CONF `PENDENTE`; "é melhoria (aceitar)" →
   `ACEITO — só este card`; "vai para o 2078" → PAD; "visual" → OBS; "descartar" → o cenário fica `CONFORME`, com a
   decisão no Histórico. Só depois grave o item, o status do cenário e o Histórico, e rode o conferidor.
 - **Varredura do desvio:** achou um defeito? Procure o mesmo nos elementos do mesmo tipo (todas as datas, todos os
@@ -191,24 +190,21 @@ sobrar cenário que dê para verificar agora.
 **Anotar para aprender, sem interromper.** Uma linha no Histórico, na hora:
 
 - `atrito: <o quê>` — o que a skill, um script ou um modelo causou: passo que confundiu o testador, pergunta mal
-  entendida, script que pediu trabalho à mão, cenário que faltou (o testador trouxe ou o card voltou por ele), par na
-  legado que a triagem errou. Defeito do produto não é atrito.
+  entendida, script que pediu trabalho à mão, cenário que faltou (o testador trouxe ou o card voltou por ele),
+  correlação que a triagem errou. Defeito do produto não é atrito.
 - `previsão errada: <esperado> → <o que aconteceu> — <o que revelou>` — quando o esperado errou por premissa (massa,
   regra mal lida, instrumento que não media), não por defeito. A previsão errada costuma ser o achado mais valioso.
 - `triagem corrigida: <parte>, <de> → <para>, <por quê>` — também na `triagem.md`.
 
 **A correlação pode aparecer ou cair no meio da validação** — a triagem é a melhor leitura do começo, não uma
-certeza. Viu que a legado tem uma parte dada como `SEM PAR` (a mensagem é a mesma da tela antiga, o testador lembra
-de onde vem), ou que o par da triagem não era par? Mostre ao testador, com a evidência, e só com a confirmação dele:
+certeza. Mostre ao testador, com a evidência, e só com a confirmação dele:
 
-- **apareceu o par** (SEM PAR ou A CONFIRMAR → MESMA ou PARECIDA): atualize a parte na `triagem.md` (evidência, quem
-  confirmou) e, se a funcionalidade era NOVA, a Classificação e a linha "Correlação com a legado" do relatório para
-  MISTA; acrescente os cenários da legado daquela parte (montar-cenarios, item 3), com o par de prints legado ×
-  homolog. Daí em diante, desvio da legado nessa parte é DIV.
-- **o par caiu** (MESMA ou PARECIDA → SEM PAR): atualize a triagem (e a Classificação, se não sobrou parte com par:
-  NOVA); os cenários com fonte `Legado` daquela parte passam a ter a fonte que sobrar (card, padrão) ou saem, com uma
-  linha no Histórico; cada DIV dela é revista com o testador — vira FAL se o card ou um padrão diz o esperado, CONF se
-  ninguém diz.
+- **a parte é troca de tela da legado** (a mesma tela com outro layout): ela sai daqui — os cenários dela saem, com
+  uma linha no Histórico, e o testador a valida na `qa-paridade-legado`, no qa-gcpro. Atualize a parte na
+  `triagem.md` e, se a funcionalidade era NOVA, a Classificação e a linha "Correlação com a legado" do relatório para
+  MISTA.
+- **apareceu ou caiu uma correlação de contexto** (`COM CORRELAÇÃO` ↔ `SEM CORRELAÇÃO`): atualize a triagem; os
+  cenários não mudam, porque a correlação não é oráculo.
 - Nos dois casos, `triagem corrigida:` no Histórico — é sinal para a manutenção afinar a triagem.
 
 **Leitura honesta:**
@@ -229,13 +225,12 @@ de onde vem), ou que o par da triagem não era par? Mostre ao testador, com a ev
 ### 4. Classificar os achados
 
 Definições, severidade e exemplos em [references/classificacao.md](references/classificacao.md). Status de cada
-cenário: `CONFORME` · `FALHA (FAL-NN)` · `DIVERGENTE (DIV-NN)` · `A CONFIRMAR (CONF-NN)` · `ACEITO (CONF-NN)` ·
-`PADRONIZAÇÃO (PAD-NN)` · `NÃO VERIFICADO`.
+cenário: `CONFORME` · `FALHA (FAL-NN)` · `A CONFIRMAR (CONF-NN)` · `ACEITO (CONF-NN)` · `PADRONIZAÇÃO (PAD-NN)` ·
+`NÃO VERIFICADO`.
 
 - **FAL:** a entrega não faz o que o card ou um padrão decidido diz. ALTA (o critério não é cumprido no caminho
   principal, dado errado ou perdido, erro do sistema, ação sem permissão), MÉDIA (cumpre, mas não do jeito pedido),
   BAIXA (detalhe que não muda o uso).
-- **DIV:** só nas partes com par na legado — o critério e a severidade da paridade.
 - **CONF:** sem fonte, ambíguo, ou pode ser intencional. **PAD:** formato ou componente do #2078. **OBS:** visual em
   1920×1080 ou sugestão; vai para o dev e não pesa no resultado.
 - Um item = um desvio (o mesmo aspecto com o mesmo problema); aspectos diferentes do mesmo elemento são itens
@@ -245,7 +240,7 @@ cenário: `CONFORME` · `FALHA (FAL-NN)` · `DIVERGENTE (DIV-NN)` · `A CONFIRMA
 
 Cada CONF traz uma pergunta objetiva; quem decide é o testador — nunca aceite por conta própria, porque aceitar
 tira a diferença da frente do dev. Recomende com critério (o que o usuário ganha ou perde) e ofereça as saídas:
-`VIROU FAL-NN` (ou `DIV-NN`), `ACEITO — só este card`, `ACEITO — todas as funcionalidades` (vira regra em
+`VIROU FAL-NN`, `ACEITO — só este card`, `ACEITO — todas as funcionalidades` (vira regra em
 `conhecimento/_geral.md`, com data e quem decidiu — antes, procure regra igual ou contrária aqui e no qa-gcpro) ou
 `PENDENTE` com "**Aguardando:**" (dev, gestor). Com várias pendentes, pergunte tudo numa mensagem só.
 
@@ -260,7 +255,7 @@ Quando o testador pedir, ou quando não sobrar cenário a verificar (aí proponh
    no Resumo.
 3. **Conferir, ainda EM ANDAMENTO:**
    `python .claude/skills/qa-funcionalidade-nova/scripts/conferir_relatorio.py <relatorio.md>` — corrija os erros.
-4. **Cabeçalho e Resumo:** Status `ENCERRADA`; Resultado `NÃO CONFORME` (ao menos uma FAL ou DIV), `INCONCLUSIVO`
+4. **Cabeçalho e Resumo:** Status `ENCERRADA`; Resultado `NÃO CONFORME` (ao menos uma FAL), `INCONCLUSIVO`
    (nenhuma, mas CONF pendente ou cenário não verificado) ou `CONFORME`. No Resumo, `**Resultado:** <RESULTADO> —
    <frase>`, a linha de contagem exatamente como o script imprimiu e a lista do modelo; por último, "Responsividade:
    <RESULTADO> — <contagem>". O card volta se a funcionalidade **ou** a responsividade sair NÃO CONFORME.
@@ -278,14 +273,14 @@ Quando o testador pedir, ou quando não sobrar cenário a verificar (aí proponh
    comentário de 1 MB; partes; PDF como plano B). Nenhum link do Claude vai para o Azure.
 9. **Aprendizado da rodada** (`evolucao/README.md`) — depois do retorno ao dev pronto, nunca antes:
    1. **Métricas:** uma linha em `evolucao/metricas.md` (colunas descritas lá), com os "Achados por origem" (de qual
-      tipo de cenário saiu cada FAL e DIV: card, modelo — com o código do cenário —, legado), a triagem (confirmada
-      ou corrigida), as previsões erradas e as dimensões não medidas.
+      tipo de cenário saiu cada FAL: card, modelo — com o código do cenário —, padrão, testador), a triagem
+      (confirmada ou corrigida), as previsões erradas e as dimensões não medidas.
    2. **Débito de cobertura** em `evolucao/aprendizados.md`: +1 na dimensão que o card tocava e ficou sem medir, zero
       na que foi medida, nada na que o card não toca; data na última coluna.
    3. **Candidatos:** leia `evolucao/candidatos.md` e compare cada `atrito:` do Histórico — `NOVA`, `RECORRENTE`
       (cite o CAND) ou sem evidência suficiente. **Filtro:** só o muito válido (risco à evidência ou ao resultado,
       atrito que custou parte da rodada, regra que aprovaria algo errado, cenário que faltou e fez o card voltar,
-      triagem que errou o par), no máximo três. Passou no filtro: pergunte "gravar como candidatos?" e, com o OK,
+      triagem que errou a correlação), no máximo três. Passou no filtro: pergunte "gravar como candidatos?" e, com o OK,
       crie o `CAND-NNN` ou some a ocorrência ao existente. Nada passou: não toque no assunto.
    4. **Higienização curta**, em poucas linhas: candidatos duplicados (qual absorve qual) e os que atingiram o
       critério de promoção com esta rodada — só a proposta; aplicar é da `qa-manutencao`.
@@ -297,7 +292,7 @@ Quando o testador pedir, ou quando não sobrar cenário a verificar (aí proponh
     em `evolucao/` ou `conhecimento/` (outro testador encerrou junto): mantenha as duas linhas; `CAND-NNN` repetido —
     renumere o seu antes do push.
 11. **Resposta final:** resultado e contagem, o link da página de correções (quantas partes e como colar), se cabe
-    num comentário, uma linha por FAL e DIV, o resultado da responsividade, o que ficou pendente, os candidatos
+    num comentário, uma linha por FAL, o resultado da responsividade, o que ficou pendente, os candidatos
     gravados e a linha "Manutenção: …" do passo 9. Feche o navegador, se foi usado.
 
 ## Escrita do relatório
@@ -309,9 +304,9 @@ Textos da tela e do card entre aspas, literais. Português com acentos. Edite o 
 inserir um bloco por script, procure o título real, nunca o primeiro "### FAL-" do arquivo. Barra vertical dentro de
 célula de tabela se escreve `\|`.
 
-**Como reproduzir** (em toda FAL, DIV e OBS) é o roteiro manual: caminho de menu e passos separados por "→", com o
+**Como reproduzir** (em toda FAL e OBS) é o roteiro manual: caminho de menu e passos separados por "→", com o
 registro usado — o dev chega ao ponto sem perguntar. Vai para o dev a partir do nome da tela.
 
-**Prints do item** são os que vão para o dev: o que mostra o defeito — e, na DIV, o par legado × homolog; na FAL com
-fonte no padrão, a tela que segue o padrão × a homolog. Mais de um par só se for necessário; os outros ficam em
+**Prints do item** são os que vão para o dev: o que mostra o defeito — e, na FAL com fonte no padrão, a tela nova
+que segue o padrão × a homolog. Mais de um par só se for necessário; os outros ficam em
 Evidências. No texto alternativo, depois de "—", o que o print mostra.
