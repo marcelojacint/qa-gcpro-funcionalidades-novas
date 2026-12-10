@@ -1,0 +1,37 @@
+# Funcionalidade — <nome>
+
+O que a funcionalidade faz na homolog, confirmado em validações. É o ponto de partida do reteste e de todo card
+que mexer na mesma área. Cada item traz a fonte: `(card NNNN rN, AAAA-MM-DD, testador)`.
+
+Só entra o que foi visto (print, ação testada, relato do testador) e o que o testador decidiu. O que admite mais
+de uma leitura entra com "(a confirmar)". Fato novo que contradiz um item: corrija o item e mantenha as duas
+fontes. Seção sem fato fica vazia.
+
+## Onde fica
+
+<!-- Menu e tela na homolog ("Comercial > Pedido > Aprovação"); unidades de negócio onde aparece; perfis que veem. -->
+
+## Correlação com a legado
+
+<!-- O que a triagem confirmou: as partes com par (tela e caminho na legado) e as sem par. -->
+
+## Regras confirmadas
+
+<!-- Uma linha por regra, com o texto literal das mensagens: "Sem vendedor, o 'SALVAR' barra com 'Informe o
+vendedor.'" -->
+
+## Parâmetros que mudam o comportamento
+
+<!-- Parâmetro, tela onde fica, valor padrão e o efeito de cada valor. -->
+
+## Decisões do testador
+
+<!-- CONF aceitas (melhoria ou "fica assim"), com card, rodada, quem e data. -->
+
+## Massa útil
+
+<!-- Registros e contas que serviram ao teste e continuam na homolog: "pedido 98765 (QA aprovação), unidade LOJA". -->
+
+## Ainda não visto
+
+<!-- O que fez falta conferir e não deu (sem dado na base, sem permissão), com (fez falta: card NNNN rN). -->
