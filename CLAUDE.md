@@ -7,6 +7,9 @@ parte. O par dele é o `qa-gcpro`, que cuida da paridade (tela nova que substitu
   classifica o card como PARIDADE (vai para o qa-gcpro, `qa-paridade-legado`), MISTA ou NOVA. MISTA e NOVA seguem na
   `qa-funcionalidade-nova`, que no encerramento chama a `qa-responsividade`. Skills pessoais de QA de outros
   projetos que alguém tenha instaladas (ex.: `montar-qa`, `qa-guiado-relatorio`) não se aplicam aqui.
+- O repositório aprende pelo ciclo de `evolucao/` (README lá): a validação lê `evolucao/aprendizados.md`, anota
+  atritos e, no encerramento, registra métricas, débito e candidatos; skill, modelo e script só mudam pela
+  `qa-manutencao`, numa etapa separada, pedida e aprovada — nunca no meio de uma validação.
 - O `qa-gcpro` fica clonado ao lado (`../qa-gcpro`, ou `QA_GCPRO_DIR`) e é **só leitura** daqui: catálogo da legado
   (`padroes-legado/`) e decisões do time sobre as telas novas.
 - Mais de uma pessoa usa este repositório: cada um mexe só na própria pasta em `validacoes/`; `git pull` antes de
