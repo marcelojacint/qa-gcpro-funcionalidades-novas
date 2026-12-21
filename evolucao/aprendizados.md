@@ -47,7 +47,7 @@ quitar; a montagem dos cenários seguinte propõe absorvê-la se cair no escopo 
 | Dimensão | Conta quando o card… | Rodadas sem medir | Última atualização |
 |---|---|---|---|
 | Controle negativo de permissão (usuário sem a permissão) | tem ação restrita a perfil | 0 | — |
-| Persistência reaberta (reabrir e conferir campo a campo) | grava | 0 | — |
+| Persistência reaberta (reabrir e conferir campo a campo) | grava | 0 | 2026-12-21 (card 3041 r1, medida) |
 | Impressão lida em todas as páginas | gera PDF | 0 | — |
 | Responsividade (1366, tablet, celular) | tem tela nova ou mudada | 0 | — |
 | Celular físico (não emulado) | tem tela que o usuário usa no celular | 0 | — |

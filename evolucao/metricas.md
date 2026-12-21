@@ -16,3 +16,4 @@ Colunas:
 
 | Data | Testador | Card rN | Funcionalidade | Classificação | Cenários | FAL (A/M/B) | PAD | CONF pend. | Resultado | Responsividade | Achados por origem | Triagem | Previsões erradas | Não medido |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-21 | Matheus Nascimento | 3041 r1 | Segmento Esquadrias e regra de exibição da aba | NOVA | 22/25 (c 20 · m 5 · p 1) | 0/1/0 | 0 | 0 | NÃO CONFORME | dispensada — o card não criou nem mudou tela | card 1 (CEN-23, crit. 1) | confirmada | 3 — a massa indicada pelo dev fora do alcance do login do QA; campo oculto lido antes do carregamento assíncrono; menu vazio da unidade confundido com efeito do segmento | nenhuma — persistência reaberta foi medida; as demais o card não toca |
