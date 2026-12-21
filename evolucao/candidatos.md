@@ -95,3 +95,40 @@ Numere em sequência (`CAND-001`, `CAND-002`…) e não renumere: o número é c
 - **Mudança proposta:** o script passa a abrir o HTML com `<!DOCTYPE html>`, `<html lang="pt-BR">`, `<head>`,
   `<meta charset="utf-8">` e o `viewport`, e a gravar logo depois do `<title>` uma
   `<meta name="claude:search">` montada do card, da rodada e dos itens (sem nome de pessoa).
+
+### CAND-004 — Chrome preso por outra sessão do Claude trava o Playwright e o `browser_close` não solta: conferir de quem é o processo antes de matar
+
+- **Estado:** CANDIDATO
+- **Categoria:** NAVEGADOR
+- **Escopo:** `.claude/skills/qa-funcionalidade-nova/references/navegador.md`, "Tropeços conhecidos".
+- **Ocorrências:**
+  - card 3042 r1, 2026-12-21, Matheus Nascimento — toda chamada do Playwright devolveu "Browser is already in use
+    (mcp-chrome-7717e3f)" e o `browser_close` também falhou: o lock não é da conexão, é do perfil do Chrome. O
+    processo (PID 32520) pertencia ao servidor MCP de **outra sessão** do Claude, do card 3041, ociosa havia três
+    horas. Custou a abertura da rodada. Resolveu-se mandando mensagem àquela sessão pelo `SendMessage`, que fechou
+    o navegador — matar o processo chegou a ser autorizado pelo testador e não foi preciso.
+- **Contradições:** nenhuma.
+- **Mudança proposta:** nos "Tropeços conhecidos": "**'Browser is already in use'**: o lock é do perfil do Chrome,
+  não da conexão — o `browser_close` não resolve. Antes de matar o processo, descubra de quem ele é
+  (`Get-CimInstance Win32_Process` pelo PID, subindo até o processo pai) e veja em `ListAgents` se há outra sessão
+  do Claude viva: pedir a ela, pelo `SendMessage`, que feche o navegador é mais seguro do que matar, porque pode ser
+  uma validação de outra pessoa no meio de uma leva. Matar só com o OK do testador."
+
+### CAND-005 — A tabela de exemplo do modelo de relatório usa IDs reais (CEN-01, CEN-02, CEN-03) e atrai a medição para dentro do comentário
+
+- **Estado:** CANDIDATO
+- **Categoria:** MODELO
+- **Escopo:** `.claude/skills/qa-funcionalidade-nova/assets/modelo-relatorio.md`, seção "Cenários" (e as tabelas de
+  exemplo das outras seções, que já usam "NN"); a cópia equivalente no qa-gcpro.
+- **Ocorrências:**
+  - card 3042 r1, 2026-12-21, Matheus Nascimento — a medição do discriminante foi gravada na **linha de exemplo**
+    dentro do comentário `<!-- -->`, que começa com "| CEN-01 | (exemplo) Menu ...", enquanto a linha verdadeira do
+    CEN-01, logo abaixo em "### Discriminante", ficou vazia. O relatório passou pelo conferidor sem erro (a linha
+    comentada não é lida) e o cenário seguiu marcado NÃO VERIFICADO até a conferência final. Evidência real num
+    lugar que não vale, e um cenário medido contado como não medido.
+- **Contradições:** nenhuma — a própria `qa-funcionalidade-nova` já alerta para isso em "Escrita do relatório"
+  ("os exemplos ... usam 'NN' no título"), mas a tabela de cenários do modelo não segue a própria regra.
+- **Mudança proposta:** trocar os IDs da tabela de exemplo por `CEN-NN`, `CEN-NN+1` e `CEN-NN+2` (ou `CEN-XX`), de
+  modo que nenhuma linha de exemplo possa ser confundida com um ID real; e o `conferir_relatorio.py` avisar quando
+  encontrar, dentro de um bloco `<!-- -->`, uma linha começando por "| CEN-" com Status preenchido.
+
