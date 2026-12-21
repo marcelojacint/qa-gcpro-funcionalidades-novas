@@ -2,19 +2,11 @@
   "01": [
     [
       "c01a",
-      "DBA: confirmar em produção se o id 7 de Administracao_Segmento está livre"
+      "Antes de subir: rodar o 20261221_SegmentoEsquadrias.sql em produção e conferir o retorno"
     ],
     [
       "c01b",
-      "Card 3041: registrar em comentário a resposta do DBA, com o id escolhido"
-    ],
-    [
-      "c01c",
-      "Se o id não for o 7: ajustar o INSERT do 20261221_SegmentoEsquadrias.sql e a constante SegmentoUnidadeNegocio.Esquadrias"
-    ],
-    [
-      "c01d",
-      "Se o id mudar: avisar as Tasks 3042 a 3045, que usam a mesma constante"
+      "Se a guarda do script avisar: o id 7 foi ocupado — reabrir com o DBA antes do deploy"
     ]
   ]
 }

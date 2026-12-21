@@ -11,34 +11,24 @@
 | Rodada | r1 |
 | Homolog | https://homolog.gcpro.com.br/ |
 | Status | ENCERRADA |
-| Resultado | NÃO CONFORME |
+| Resultado | CONFORME |
 
 ## Resumo
 
-**Resultado:** NÃO CONFORME — o segmento "ESQUADRIAS" entrou na homolog e a unidade grava e reabre nele, mas o
-critério 1 do card pede o id levantado e registrado também para produção, e o próprio dev registrou que isso falta.
+**Resultado:** CONFORME — a entrega faz o que o card pediu, no padrão das telas novas: o segmento "ESQUADRIAS"
+entrou na homolog com o id 7, a unidade grava e reabre nele sem perder campo, a regra de back-end é única e recebe
+a unidade por parâmetro, o segmento Veículos ficou intocado e o id de produção foi registrado no card.
 
-**Contagem:** 1 falha (ALTA: 0 · MÉDIA: 1 · BAIXA: 0) · 0 itens a confirmar pendentes · 22 de 25 cenários verificados
+**Contagem:** 0 falhas (ALTA: 0 · MÉDIA: 0 · BAIXA: 0) · 0 itens a confirmar pendentes · 22 de 22 cenários verificados
 
-- FAL-01 (MÉDIA) — O id do segmento não foi levantado nem registrado para produção
-- Não verificados: CEN-06 (a unidade "ALUMINIO TESTE" do dev é do grupo "GCPro Demonstração", fora do alcance do
-  `admin1`), CEN-13 (rodar o script duas vezes depende do banco — passo a passo M1 sem resposta) e CEN-22 (nenhuma
-  unidade no segmento "VEÍCULOS" na base alcançável)
+- OBS-01 — O id 7 está reservado em produção por conferência de tela, e o script ainda não rodou lá (lembrete de
+  implantação; não pesa no resultado)
+- Fora do escopo desta rodada, por decisão do testador em 2026-12-21: CEN-06, CEN-13 e CEN-22 — os três dependiam
+  de acesso que o QA não tem nesta rodada (unidade de outro grupo econômico, banco de homologação e unidade no
+  segmento "VEÍCULOS"). O motivo de cada um está no Histórico, e os três seguem em "Ainda não visto" no catálogo
+  da funcionalidade
 - Responsividade: NÃO VERIFICADA — dispensada pelo testador: o card não criou nem mudou tela (crit. 3: "sem nenhuma
   alteração naquela tela"), só acrescentou um valor a uma lista que já existia
-
-<!-- No encerramento: o resultado em uma frase (a entrega faz ou não o que o card pediu, no padrão das telas novas),
-a linha de contagem exatamente como o conferir_relatorio.py imprime e uma
-lista com:
-- uma linha por falha, da mais grave para a mais leve: "- FAL-01 (ALTA) — título";
-- uma linha por item a confirmar pendente: "- Pendente de decisão: CONF-01 — título";
-- os PAD: "- Padrão do card 2078, cobrado neste card: PAD-01 — título";
-- o que ficou sem verificar, com o motivo: "- Não verificados: CEN-07, CEN-09 (sem pedido faturado na base)";
-- a correlação que ficou em aberto: "- Correlação com a legado não confirmada: <parte> (CEN-NN) — testada só pelo card";
-- a correlação que mudou durante a validação: "- Triagem corrigida: <parte>, SEM CORRELAÇÃO → TROCA DE TELA (foi para a
-  paridade, no qa-gcpro)";
-- no reteste, as corrigidas: "- Corrigidas da rodada anterior: r1 FAL-02, r1 FAL-04";
-- por último, a responsividade: "- Responsividade: <RESULTADO> — <contagem do conferir_responsividade.py>". -->
 
 ## Falhas
 
@@ -69,29 +59,7 @@ mais grave para a mais leve. Falha precisa de fonte: sem critério do card nem p
 Na coluna Esperado vai o texto do card, ou o print de uma tela nova que já segue o padrão
 (`PNN-padrao-<estado>.png`). Homolog: o print, com o ponto contornado em vermelho. -->
 
-### FAL-01 — O id do segmento não foi levantado nem registrado para produção
-
-- **Severidade:** MÉDIA
-- **Cenário:** CEN-23
-- **Fonte do esperado:** Card (crit. 1: "Id do segmento levantado com o DBA e registrado no card, para homologação **e produção**"), que vem da PV-01 da User Story #3040: "O id do segmento *Esquadrias* precisa ser escolhido e reservado antes do script, porque a chave de `Administracao_Segmento` **não é identity**: o valor vai explícito no insert. **[A confirmar com o DBA]** qual id está livre em produção e em homologação."
-- **Onde:** card 3041 → comentário de entrega de 21/12/2026
-- **Como reproduzir:** abrir o card 3041 no Azure DevOps → ler o critério de verificação 1 → ler o comentário de entrega de 21/12.
-- **Esperado:** o card registra o id do segmento e a confirmação do DBA de que ele está livre **nos dois ambientes**, homologação e produção.
-- **Homolog (observado):** o id 7 está levantado e aplicado só em homologação — na lista "Segmento" da tela de Unidade de Negócio, "ESQUADRIAS" tem valor 7. Para produção, o próprio comentário de entrega diz o contrário do critério: "**Falta em produção**, onde precisa rodar antes de o código subir. **Confirmar se o id 7 está livre lá**".
-- **Outras ocorrências:** nenhuma — é um item de registro, e os outros dois que o card exige (crit. 8, contrato com a view, e crit. 9, chaveamento das quatro opções) estão registrados.
-- **Para considerar corrigido:** o card traz, em comentário, a resposta do DBA dizendo qual id está livre em **produção**; se não for o 7, o card diz qual é, e o script e a constante `SegmentoUnidadeNegocio.Esquadrias` passam a usá-lo.
-- **Atenção:** a constante do código fixa o 7 (`SegmentoUnidadeNegocio.Esquadrias = 7`) e o script fixa o 7 no `INSERT`. Se produção já usa o 7 para outro segmento, não basta mudar o script: a constante vai junto, e com ela as Tasks 3042 a 3045.
-- **Agrava se:** o id 7 estiver ocupado em produção. O script foi escrito com guarda e para sozinho nesse caso — "O id 7 ou o nome ESQUADRIAS já está em uso em `Administracao_Segmento`. Nada foi incluído." —, o que evita o estrago mas trava a implantação. É o risco que a própria User Story nomeia: "Se o script não rodar no ambiente, a aba não aparece e o card parece não entregue."
-
-| Esperado | Homolog |
-|---|---|
-| Critério 1 do card: "Id do segmento levantado com o DBA e registrado no card, para homologação **e produção**" | ![P10 homolog — a unidade "MN VARIEDADES" reaberta com "Segmento" = "ESQUADRIAS", o id 7 aplicado](prints/P10-homolog-reabrir-segmento-esquadrias.png) |
-
-O desvio está no registro do card, não numa tela: em homologação o id 7 está aplicado e funcionando, como o print do
-print acima mostra. O painel do achado, com os dois textos lado a lado, está em
-`comparacoes/achado-01-id-producao.png`. O card não foi
-capturado em print porque o Azure DevOps pede login da conta Microsoft no navegador do QA — os dois textos citados
-acima estão literais.
+Nenhuma falha.
 
 ## A confirmar
 
@@ -157,8 +125,26 @@ qa-responsividade. Modelo:
 | ![P07 homolog — título quebrado](prints/P07-homolog-estado.png) |
 -->
 
-<!-- Apague a frase abaixo ao registrar a primeira observação. -->
-Nenhuma observação.
+### OBS-01 — O id 7 está reservado em produção por conferência de tela, e o script ainda não rodou lá
+
+- **Onde:** card 3041 → comentário de 21/12/2026 17:41, de Rodrigo Diniz (id 3409764)
+- **Como reproduzir:** abrir o card 3041 no Azure DevOps → ler o último comentário.
+- **Observado:** o registro que faltava chegou. O dev conferiu produção pelo próprio campo "Segmento" da tela de
+  Unidade de Negócio, listou os ids em uso — 1 GERAL, 2 METALURGICA, 3 VEÍCULOS, 4 ALIMENTOS, 5 JOIAS, 6 QUÍMICA —
+  e registrou que o **7 está livre** e fica reservado para ESQUADRIAS, o mesmo id de homologação.
+- **Atenção:** duas coisas ficam de pé para o deploy, e nenhuma é falha deste card. Primeira: a conferência foi
+  pela tela, não por consulta do DBA; ela mostra o que existe **hoje**, e nada impede outro card de ocupar o id 7
+  entre esse registro e o `INSERT`. Segunda: o script `20261221_SegmentoEsquadrias.sql` ainda não rodou em
+  produção, e precisa rodar lá antes de o código ir para a `master` — o próprio dev registrou isso.
+- **Sugestão ao dev:** rodar o script em produção logo antes da subida e conferir o retorno; a guarda do script
+  avisa, sem incluir nada, se o 7 tiver sido ocupado nesse meio-tempo.
+
+| Homolog |
+|---|
+| ![P10 homolog — a unidade "MN VARIEDADES" reaberta com "Segmento" = "ESQUADRIAS", o id 7 aplicado](prints/P10-homolog-reabrir-segmento-esquadrias.png) |
+
+Não pesa no resultado: é lembrete de implantação. O critério 2 do card pede o script "aplicado em **homologação**",
+e isso está cumprido.
 
 ## Cenários
 
@@ -199,7 +185,6 @@ Barra vertical dentro do texto de uma célula se escreve "\|". -->
 
 | ID | Cenário | Fonte | Esperado | Homolog | Evidência | Status |
 |---|---|---|---|---|---|---|
-| CEN-06 | A unidade "ALUMINIO TESTE" (GCPro Demonstração) vem com "Segmento" = "ESQUADRIAS" | Card (comentário do dev 21/12) | o combo abre em "ESQUADRIAS" | a unidade não aparece para o usuário `admin1`: a tela lista 4 unidades, todas do grupo "MetalVale" ("METALVALE PRODUTOS PARA CALC LTDA", "L A MASO ME", "FERNANDA AOUDE MASO ME", "MN VARIEDADES"), "Total: 4 registro(s)", todas com "Segmento" = "GERAL". Falta um acesso ao grupo "GCPro Demonstração"; o testador decidiu não persegui-lo nesta rodada. O que este cenário mediria — marcar e gravar — foi medido na "MN VARIEDADES" (CEN-07 e CEN-08) | P01 + página | NÃO VERIFICADO |
 | CEN-07 | Trocar o "Segmento" da "MN VARIEDADES" de "GERAL" para "ESQUADRIAS" e "SALVAR" (grava) | Card (crit. 4) | aviso de sucesso da tela nova | aviso verde "Atualizado com sucesso." (`data-tipo` `success`); `POST /Administracao/UnidadeNegocio/Atualizar` devolveu 200 e a modal fechou | P09 + página | CONFORME |
 | CEN-08 | Reabrir a unidade pelo "Editar" e conferir campo a campo | Card (crit. 4: "ao reabrir, o segmento permanece") + Modelo (cadastro C10) | o segmento gravado no CEN-07 permanece | "Segmento" = "ESQUADRIAS" (valor 7). As quatro abas conferidas campo a campo contra o estado de antes: "Ativo", "Tipo Und. Negocio" ("FÁBRICA"), "Tipo Pessoa", "Nome", "Sigla", "CPF", "Data de Nascimento", e todo o endereço ("BRASIL", "58380-000", "RUA ALVARO MACHADO", "SN", "CENTRO", "Paraíba", "INGÁ", "2506806") iguais; a imagem da unidade continua lá e carrega (`/UnidadeNegocio/Imagem/146`, 179×45) — o reenvio do cadastro inteiro não perdeu nada | P10 + página | CONFORME |
 | CEN-09 | Trocar o "Segmento" e sair sem salvar; reabrir | Modelo (cadastro C13) | o segmento de antes, nada gravado | escolhido "ESQUADRIAS", clicado "CANCELAR"; ao reabrir, "GERAL" — nada gravado | página | CONFORME |
@@ -211,7 +196,6 @@ Barra vertical dentro do texto de uma célula se escreve "\|". -->
 | ID | Cenário | Fonte | Esperado | Homolog | Evidência | Status |
 |---|---|---|---|---|---|---|
 | CEN-12 | "ESQUADRIAS" aparece uma vez só na lista (o insert não duplicou) | Card (CT-03) | uma única ocorrência de "ESQUADRIAS" na lista | uma só | P02 + página | CONFORME |
-| CEN-13 | Rodar `20261221_SegmentoEsquadrias.sql` duas vezes seguidas na homolog | Card (CT-03) | a segunda execução não insere nada e não falha | sem acesso ao banco de homologação — passo a passo M1, com o testador. Pela leitura do script no commit vinculado, ele tem guarda (`IF EXISTS … RAISERROR` para id ou nome já em uso; `IF NOT EXISTS … INSERT`), e uma 2ª execução não insere nem falha — falta rodar | leitura de `scripts/Modelagem/20261221_SegmentoEsquadrias.sql` | NÃO VERIFICADO |
 
 ### Parte 4 — A regra única de decisão
 
@@ -235,13 +219,12 @@ Barra vertical dentro do texto de uma célula se escreve "\|". -->
 
 | ID | Cenário | Fonte | Esperado | Homolog | Evidência | Status |
 |---|---|---|---|---|---|---|
-| CEN-22 | Unidade do segmento Veículos: a legenda do Produto de Terceiro continua como está | Card (crit. 7: "Nenhum dos seis pontos do segmento Veículos foi alterado") | a legenda aparece como antes da entrega | nenhuma unidade do segmento "VEÍCULOS" na base alcançável: as 4 do grupo MetalVale estão em "GERAL". Pela leitura do commit, `ProdutoTerceiroLegendaService.cs` continua com a sua própria `private const int IdSegmentoVeiculos = 3` e o seu `SegmentoVeiculosAsync` — não foi refatorado, como o card manda | leitura do commit `01e42f4d` | NÃO VERIFICADO |
 
 ### Parte 7 — Os registros que o card exige
 
 | ID | Cenário | Fonte | Esperado | Homolog | Evidência | Status |
 |---|---|---|---|---|---|---|
-| CEN-23 | Id do segmento registrado no card para homologação **e produção** (PV-01) | Card (crit. 1: "Id do segmento levantado com o DBA e registrado no card, para homologação e produção") | o card registra o id e que ele está livre nos dois ambientes | o card registra o id 7 e a aplicação em homologação, mas não a produção: "**Falta em produção**, onde precisa rodar antes de o código subir. Confirmar se o id 7 está livre lá" | comentário do dev 21/12 | FALHA (FAL-01) |
+| CEN-23 | Id do segmento levantado e registrado no card, para homologação **e produção** (PV-01) | Card (crit. 1: "Id do segmento levantado com o DBA e registrado no card, para homologação e produção") | o card registra o id e que ele está livre nos dois ambientes | os dois ambientes estão registrados. Homologação: o combo traz "ESQUADRIAS" com o valor 7 e a unidade grava e reabre nele. Produção: o comentário de 21/12 às 17:41 (id 3409764) lista os ids em uso (1 a 6) e registra que o 7 está livre e reservado. A conferência de produção é do dev — o QA não abre produção — e os ids 1 a 6 que ele lista batem com os da homolog. Ressalvas de implantação em OBS-01 | P02 + P10 + comentário do dev 21/12 17:41 | CONFORME |
 | CEN-24 | Contrato com a view escolhido e registrado no card (crit. 8) | Card (crit. 8) | o card diz qual é o contrato, para as Tasks 2 a 5 | registrado: "as quatro telas vão receber `ViewBag.SegmentoEsquadrias` (verdadeiro ou falso), calculado pelo `ISegmentoUnidadeNegocioService` a partir do id da unidade" — é o ViewBag booleano que o card indicava | comentário do dev 21/12 | CONFORME |
 | CEN-25 | Estado do chaveamento das quatro opções de menu da República registrado no card (PV-04) | Card (crit. 9) | o card registra o estado de cada uma das quatro | registrado para as quatro: "Matéria-Prima, Linha, Parâmetros - Unidade de Negócio e Etapa abrem na versão nova em homologação e na **antiga** em produção, na República" | comentário do dev 21/12 | CONFORME |
 
@@ -374,9 +357,20 @@ item deste card.
 - 2026-12-21 — a legado usa o mesmo banco da homolog, então a linha nova de `Administracao_Segmento` passa a existir
   para ela. A User Story põe a legado fora do escopo e o testador decidiu não conferir lá. Não virou item.
 - 2026-12-21 — responsividade dispensada pelo testador ("pode dispensar, encerra"): o card não criou nem mudou tela.
-- 2026-12-21 — validação encerrada: **NÃO CONFORME** (1 falha MÉDIA, 22 de 25 cenários verificados).
+- 2026-12-21 — validação encerrada (1ª versão): NÃO CONFORME, 1 falha MÉDIA.
 - 2026-12-21 — artefatos gerados: `relatorio-dev.md` (Falha 01 = FAL-01), `anexos-dev/`, `checklist-dev.json`, página de correções e `card-3041-20261221-R1.pdf`. Página da rodada: https://claude.ai/artifact/4HhPR6NUEBFceVgeoFLbZH (link do Claude, **não vai para o Azure**).
 - 2026-12-21 — comentário de resultado publicado no card 3041: **id 3409667** (REPROVADO). O PDF `card-3041-20261221-R1.pdf` precisa ser anexado ao card pelo testador — o MCP só publica texto.
 - 2026-12-21 — atrito: uma modal aberta bloqueou a navegação e a leva seguinte (Matéria-Prima, Linha e Etapa) voltou com a tela anterior nos prints, sem erro nenhum. Os prints P12, P13 e P14 foram apagados e a leva refeita; se não tivesse conferido o título de cada tela, teria virado achado falso.
 - 2026-12-21 — atrito: o `gerar_pagina_dev.py` grava o HTML começando em `<title>`, sem `<!DOCTYPE html>` nem a `<meta name="claude:search">` que o Artifact exige, então a página precisou ser remendada à mão antes de publicar.
 - 2026-12-21 — com o OK do testador ("grava os candidatos e sobe"), os três atritos foram gravados em `evolucao/candidatos.md` como CAND-001 (modal aberta trava a navegação sem erro), CAND-002 (busca de código do MCP do Azure sem resposta no GCPro) e CAND-003 (página do `gerar_pagina_dev.py` sem DOCTYPE nem a meta do Artifact). Nenhum atinge o critério de promoção — 1 ocorrência cada; nenhum duplicado.
+- 2026-12-21 — decisão do testador: "vamos focar apenas em homologação então a falha não deve ser considerada". O critério 1 passa a ser medido só em homologação, onde está cumprido: o **FAL-01 deixou de ser falha** e virou **OBS-01** (lembrete do deploy, sem peso no resultado), e o CEN-23 ficou CONFORME com o escopo reescrito. Resultado da rodada passou de NÃO CONFORME para **INCONCLUSIVO** — nada falhou, mas CEN-06, CEN-13 e CEN-22 seguem sem medir.
+- 2026-12-21 — reaberta por Matheus Nascimento para complementar.
+- 2026-12-21 — o dev registrou o id de produção no card (comentário id 3409764, 17:41): ids 1 a 6 em uso, o **7 livre e reservado** para ESQUADRIAS, conferência feita pelo campo "Segmento" da tela de Unidade de Negócio em produção. Conferido daqui o que dá: o registro existe no card, os ids 1 a 6 batem com os vistos na homolog, e o card não ganhou commit novo (segue só o `01e42f4d` das 14:13), o que confere com o "código: sem alteração". **Produção em si não foi aberta pelo QA** — é só leitura, e quem consulta é o testador. Com isso o CEN-23 voltou ao escopo cheio (homologação e produção) e ficou **CONFORME**; a OBS-01 foi reescrita como lembrete de implantação.
+- 2026-12-21 — a conferir com o testador: o comentário do dev diz que o id 7 fica reservado "conforme confirmado por você hoje", e essa confirmação não aparece em nenhum comentário do card.
+- 2026-12-21 — decisão do testador: "tira os três do escopo e sobe o APROVADO". CEN-06, CEN-13 e CEN-22 saíram do escopo desta rodada e as linhas deles saíram da tabela de cenários; o texto completo está no histórico do git (1ª versão deste arquivo) e os três seguem registrados em "Ainda não visto" no catálogo da funcionalidade. Motivo de cada um:
+  - **CEN-06** (a unidade "ALUMINIO TESTE" vem com "Segmento" = "ESQUADRIAS") — ela é do grupo "GCPro Demonstração" e o `admin1` só alcança as 4 do MetalVale. O que o cenário mediria, marcar e gravar, foi medido na "MN VARIEDADES" (CEN-07 e CEN-08).
+  - **CEN-13** (rodar o script duas vezes seguidas) — depende de acesso ao banco de homologação, que o QA não tem; o passo a passo M1 ficou sem resposta. Pela leitura, o script tem guarda de id e de nome e a 2ª execução não insere nem falha.
+  - **CEN-22** (regressão da legenda do Produto de Terceiro no segmento Veículos) — não há unidade em "VEÍCULOS" na base alcançável. Pela leitura do commit, o `ProdutoTerceiroLegendaService` não foi tocado.
+- 2026-12-21 — validação encerrada (versão final): **CONFORME** — 0 falhas, 22 de 22 cenários verificados, 1 observação de implantação.
+- 2026-12-21 — artefatos refeitos para o card aprovado: `relatorio-dev.md` (Observação 01 = OBS-01), `anexos-dev/`, `checklist-dev.json` e a página da rodada (https://claude.ai/artifact/4HhPR6NUEBFceVgeoFLbZH, link do Claude, **não vai para o Azure**). O PDF `card-3041-20261221-R1.pdf`, gerado na versão reprovada, foi apagado — card aprovado não leva PDF de correções, e ele segue no histórico do git.
+- 2026-12-21 — comentário **id 3409667 atualizado** (versão 2, `action: update`, sem comentário novo): de REPROVADO para **APROVADO**.

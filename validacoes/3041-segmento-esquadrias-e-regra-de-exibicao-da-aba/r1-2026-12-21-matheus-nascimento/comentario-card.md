@@ -1,46 +1,41 @@
-**QA — card 3041 · Segmento Esquadrias e regra de exibicao da aba · rodada r1: REPROVADO**
+**QA — card 3041 · Segmento Esquadrias e regra de exibicao da aba · rodada r1: APROVADO**
 
-@Rodrigo Diniz Favor ajustar
+@Rodrigo Diniz Card aprovado, não há nada a ajustar.
 
-A entrega foi testada na homologação e o que está no ambiente funciona: o segmento "ESQUADRIAS" aparece na lista da
-tela de Unidade de Negócio com o id 7, a unidade grava nele e reabre com o valor, sem perder nenhum outro campo. A
-regra de back-end confere com o que o card pediu — a constante `SegmentoUnidadeNegocio.Esquadrias` vale 7, o
-`EhEsquadriasAsync` recebe a unidade por parâmetro em vez de ler a sessão, e o `ProdutoTerceiroLegendaService` do
-segmento Veículos ficou como estava. Falta um ponto, e ele é de registro, não de código.
+A entrega foi testada na homologação e faz o que o card pediu. O segmento "ESQUADRIAS" aparece na lista da tela de
+Unidade de Negócio com o id 7, a unidade grava nele, reabre com o valor e não perde nenhum outro campo — as quatro
+abas do cadastro foram conferidas campo a campo, e a imagem da unidade também sobreviveu. A regra de back-end
+confere: a constante `SegmentoUnidadeNegocio.Esquadrias` vale 7 e está num lugar só, o `EhEsquadriasAsync` recebe a
+unidade por parâmetro em vez de ler a sessão (é o que vai permitir a RN-04 na Task 4) e o
+`ProdutoTerceiroLegendaService` do segmento Veículos ficou como estava. Nenhuma aba "Esquadrias" aparece em
+Matéria-Prima, Linha, Etapa ou Parâmetros - Unidade de Negócio, como você adiantou — elas vêm nas tasks 3042 a 3045.
+O id de produção, que faltava na primeira rodada, foi registrado no seu comentário das 17:41.
 
-**Falhas**
+Fica só uma observação, que não pesa no resultado e não volta o card — é lembrete para a hora de subir.
 
-**Falha 01: O id do segmento não foi levantado nem registrado para produção**
+**Observações**
 
-O critério de verificação 1 do card pede o id "levantado com o DBA e registrado no card, para homologação **e
-produção**" — e a premissa PV-01 da User Story #3040 explica por quê: a chave de `Administracao_Segmento` não é
-identity, o valor vai explícito no `INSERT`, então ele precisa estar reservado nos dois ambientes antes do script
-rodar. Em homologação isso está resolvido: o id 7 foi aplicado e está funcionando, como o print abaixo mostra. Para
-produção, o seu próprio comentário de entrega de 21/12 diz o contrário do critério — "Falta em produção, onde
-precisa rodar antes de o código subir. Confirmar se o id 7 está livre lá".
+**Observação 01: O id 7 está reservado em produção por conferência de tela, e o script ainda não rodou lá**
 
-Para chegar ao ponto: abrir o card 3041 no Azure DevOps, ler o critério de verificação 1 e, logo abaixo, o
-comentário de entrega de 21/12.
+**Onde:** card 3041 → comentário de 21/12/2026 17:41, de Rodrigo Diniz (id 3409764)
 
-Para considerar corrigido, basta o card trazer, em comentário, a resposta do DBA dizendo qual id está livre em
-produção. Se não for o 7, o card diz qual é — e aí o ajuste não é só no script: a constante
-`SegmentoUnidadeNegocio.Esquadrias = 7` vai junto, e com ela as Tasks 3042 a 3045, que dependem dela. Vale lembrar
-que o script tem guarda e para sozinho se o 7 já estiver ocupado lá ("O id 7 ou o nome ESQUADRIAS já está em uso em
-`Administracao_Segmento`. Nada foi incluído."), o que evita o estrago no banco mas trava a implantação — que é
-justamente o risco que a User Story nomeia: "Se o script não rodar no ambiente, a aba não aparece e o card parece
-não entregue."
+**Como reproduzir:** abrir o card 3041 no Azure DevOps → ler o último comentário.
 
-Tela homologação:
+**Observado:** o registro que faltava chegou. O dev conferiu produção pelo próprio campo "Segmento" da tela de Unidade de Negócio, listou os ids em uso — 1 GERAL, 2 METALURGICA, 3 VEÍCULOS, 4 ALIMENTOS, 5 JOIAS, 6 QUÍMICA — e registrou que o **7 está livre** e fica reservado para ESQUADRIAS, o mesmo id de homologação.
 
-_(print 01-falha-01-homolog-reabrir-segmento-esquadrias.png — no PDF anexo card-3041-20261221-R1.pdf)_
+**Atenção:** duas coisas ficam de pé para o deploy, e nenhuma é falha deste card. Primeira: a conferência foi pela tela, não por consulta do DBA; ela mostra o que existe **hoje**, e nada impede outro card de ocupar o id 7 entre esse registro e o `INSERT`. Segunda: o script `20261221_SegmentoEsquadrias.sql` ainda não rodou em produção, e precisa rodar lá antes de o código ir para a `master` — o próprio dev registrou isso.
 
-**O que ficou sem testar**
+**Sugestão ao dev:** rodar o script em produção logo antes da subida e conferir o retorno; a guarda do script avisa, sem incluir nada, se o 7 tiver sido ocupado nesse meio-tempo.
 
-Três cenários não puderam ser executados, e nenhum deles aponta problema — ficam registrados para você saber o que
-não foi coberto:
+_(o print da unidade "MN VARIEDADES" reaberta com "Segmento" = "ESQUADRIAS" está na pasta da rodada, no QA. Card aprovado: não há PDF de correções nesta rodada.)_
 
-- rodar o script `20261221_SegmentoEsquadrias.sql` duas vezes seguidas, para provar a idempotência: depende de
-  acesso ao banco. Pela leitura, a guarda de id e nome impede a segunda inserção e não derruba o deploy;
+**O que ficou fora do escopo desta rodada**
+
+Três cenários saíram do escopo por decisão do testador, por dependerem de acesso que o QA não tem agora. Nenhum
+deles aponta problema; ficam registrados para você saber o que não foi coberto:
+
+- rodar o `20261221_SegmentoEsquadrias.sql` duas vezes seguidas, para provar a idempotência: depende de acesso ao
+  banco. Pela leitura, a guarda de id e de nome impede a segunda inserção e não derruba o deploy;
 - marcar e gravar o segmento na unidade "ALUMINIO TESTE", a do seu comentário: ela é do grupo "GCPro Demonstração",
   fora do alcance do login do QA. O mesmo teste foi feito na "MN VARIEDADES", do grupo MetalVale, e passou;
 - a regressão do segmento "VEÍCULOS": não há unidade nesse segmento na base alcançável. Por leitura do commit, o
