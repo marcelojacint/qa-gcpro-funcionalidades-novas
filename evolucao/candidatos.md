@@ -74,6 +74,11 @@ Numere em sequência (`CAND-001`, `CAND-002`…) e não renumere: o número é c
     duas tentativas. A conferência dos critérios 5, 6 e 7 (constante, serviço e regressão do Veículos) foi feita
     abrindo a árvore caminho por caminho. Somou-se ao fato de o card apontar `src/GCPro.Web.*` quando a árvore real
     é `NETCore/GCPro.Web/src/...`.
+  - card 2955 r1, 2026-12-22, Matheus Nascimento — `repo_search_commits` não achou o commit da entrega, nem por
+    "2955" nem por "impostos", em dois repositórios. A mudança proposta deste candidato manda "ir direto pelo commit
+    vinculado ao card", e foi justamente o commit vinculado que não se localizou: a conferência do que o dev mexeu
+    foi feita lendo o JavaScript da própria tela no navegador (`esconderModalidade`, `#btnSalvar`, `formValid`), o
+    que só dá para fazer porque a tela do legado serve o script em claro. Numa tela do sistema novo, não daria.
 - **Contradições:** nenhuma.
 - **Mudança proposta:** no terreno, "No projeto GCPro a busca de código do MCP do Azure (`search_code`) não responde
   (`infoCode` 15 e 17). Para conferir critério de código, vá direto pelo commit vinculado ao card e navegue a
@@ -132,3 +137,64 @@ Numere em sequência (`CAND-001`, `CAND-002`…) e não renumere: o número é c
   modo que nenhuma linha de exemplo possa ser confundida com um ID real; e o `conferir_relatorio.py` avisar quando
   encontrar, dentro de um bloco `<!-- -->`, uma linha começando por "| CEN-" com Status preenchido.
 
+### CAND-006 — Aviso efêmero lido depois de sumir vira "a tela não avisa nada" no relatório: ler o `#toast-container` no instante do clique
+
+- **Estado:** CONFIRMADO
+- **Categoria:** NAVEGADOR
+- **Escopo:** `.claude/skills/qa-funcionalidade-nova/references/navegador.md`, seção de medir sem se enganar (e a
+  cópia equivalente no qa-gcpro); "Leitura honesta" da `qa-funcionalidade-nova`, no item da ausência.
+- **Ocorrências:**
+  - card 2955 r1, 2026-12-22, Matheus Nascimento — li o `#toast-container` cerca de 10 s depois de clicar em
+    "Salvar" e registrei no relatório que a tela barrava a gravação "sem nenhuma mensagem". **Era falso:** o toastr
+    da tela some em ~5 s, e o que a tela mostra são quatro avisos, um por campo obrigatório ("O preenchimento do
+    campo "CST IPI" é obrigatório." e os outros três). A afirmação errada chegou ao relatório e só não foi ao
+    comentário do card porque o testador pediu para aprofundar o achado. Remediado lendo a 300 ms, 1 s, 1,7 s e
+    2,4 s do clique (print P12).
+- **Contradições:** nenhuma — a regra da ausência ("antes de dizer que algo não existe, espere carregar, procure
+  rolagem") trata do contrário: do elemento que ainda vai aparecer, não do que já sumiu.
+- **Mudança proposta:** no `navegador.md`, "Mensagem que some sozinha (toastr, alerta de topo) se mede **no instante
+  do clique**, não depois: leia o `#toast-container` (ou o contêiner equivalente) em várias leituras curtas a partir
+  de ~300 ms, não numa leitura só alguns segundos depois. Contêiner vazio numa leitura tardia **não** é evidência de
+  que a tela não avisou — é instrumento que não mede." E, na "Leitura honesta", acrescentar à regra da ausência:
+  "aviso efêmero, além disso, tem de ser lido cedo; senão o 'vazio' é do relógio, não da tela."
+
+### CAND-007 — A triagem não tem categoria para a parte que **é** a própria tela legada (card que corrige a legado), e a validação para à espera de decisão do testador
+
+- **Estado:** CANDIDATO
+- **Categoria:** TRIAGEM
+- **Escopo:** `.claude/skills/qa-triagem-legado/SKILL.md`, passo 5 (lista de correlações) e passo 6 (classificação);
+  `assets/modelo-triagem.md`.
+- **Ocorrências:**
+  - card 2955 r1, 2026-12-22, Matheus Nascimento — card de back-end do legado: corrige uma regressão de 29/10/2025
+    **na própria tela legada** (Configuração de Impostos), e o próprio card declara a tela do sistema novo correta.
+    Nenhuma das quatro correlações descreve isso: não é `TROCA DE TELA` (não há tela nova substituindo nada), não é
+    `COM CORRELAÇÃO` nem `SEM CORRELAÇÃO` (a parte não é nova — ela é a legado), e não é `A CONFIRMAR` (não falta
+    evidência; a evidência é clara). A armadilha escrita na skill ("card de correção de defeito numa tela que veio
+    da legado → `TROCA DE TELA`, para o qa-gcpro") é o caso oposto: lá a tela nova existe e o certo é o da legado;
+    aqui a tela corrigida é a legado. A validação parou, foi preciso levar a decisão ao testador sem precedente, e
+    as oito partes ficaram registradas como "É A PRÓPRIA LEGADO", fora do vocabulário.
+- **Contradições:** nenhuma; a armadilha citada é vizinha, e a mudança precisa distingui-la, não removê-la.
+- **Mudança proposta:** acrescentar ao passo 5 a correlação `É A PRÓPRIA LEGADO` — "a parte não é tela nova nem
+  funcionalidade nova: é a própria tela legada sendo corrigida (card de back-end do legado, regressão da legado).
+  Não há comparação possível, porque não há duas telas: o oráculo é só o card" — e, ao passo 6, a rota: card em que
+  **todas** as partes são `É A PRÓPRIA LEGADO` valida aqui, classificado `LEGADO`, com o card como único oráculo,
+  sem os padrões das telas novas e sem a `qa-responsividade`. Distinguir da armadilha: se existe tela nova no
+  assunto e o certo é o comportamento da legado, continua `TROCA DE TELA`, para o qa-gcpro.
+
+### CAND-008 — Falta no modelo de cadastro o cenário "o registro que já estava certo sobrevive a uma reedição que não toca no campo"
+
+- **Estado:** CANDIDATO
+- **Categoria:** MODELO
+- **Escopo:** `modelos-de-teste/cadastro.md` (e a cópia equivalente no qa-gcpro).
+- **Ocorrências:**
+  - card 2955 r1, 2026-12-22, Matheus Nascimento — o cenário que mais provou a correção (CEN-03: abrir uma
+    configuração que já tinha o CST `00`, mudar **só** a Natureza de Operação e salvar, conferindo que o `00`
+    continua lá) é o único que exercita a rotina de alteração sem tocar no campo em questão — é ele que separa
+    "o cadastro grava certo" de "a alteração não apaga o que já estava certo". Ele veio de uma regra do próprio card
+    (RN-08); nenhum modelo o traz. O modelo tem "persistência reaberta", que é outra coisa: reabrir e conferir o que
+    acabou de ser gravado.
+- **Contradições:** nenhuma.
+- **Mudança proposta:** no `cadastro.md`, um cenário ao lado da persistência: "**Reedição que não toca no campo** —
+  abra um registro já gravado com o valor de interesse, altere **outro** campo qualquer e salve; reabra e confira
+  que o valor de interesse continua como estava. Pega a rotina de alteração que reescreve o registro inteiro a
+  partir do formulário e perde (ou zera) o que não foi mexido."
