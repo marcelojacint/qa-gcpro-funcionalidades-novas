@@ -1,0 +1,56 @@
+{
+  "01": [
+    [
+      "c01a",
+      "Trocar o <select> #cstIS pelo campo com lupa, igual ao \"CST\" do IBS/CBS, abrindo o modal \"Resultado da Pesquisa\""
+    ],
+    [
+      "c01b",
+      "Com a tabela Administracao_CST_IS ainda vazia, a lupa deve abrir e dizer que não há registro, sem erro de JS"
+    ]
+  ],
+  "02": [
+    [
+      "c02a",
+      "Trocar o input de texto por <select> fechado com UN, KG, L, M³ e MWh nos três campos: unidadeTributavelIBS, unidadeTributavelCBS e unidadeTributavelIS"
+    ],
+    [
+      "c02b",
+      "Conferir que o valor gravado continua cabendo no varchar(6) das três colunas"
+    ]
+  ],
+  "03": [
+    [
+      "c03a",
+      "Marcar \"Tributa Imposto Seletivo (IS)\" e salvar: o registro tem de gravar, ou o checkbox tem de ficar bloqueado enquanto não houver CST do IS cadastrado"
+    ],
+    [
+      "c03b",
+      "Se a escolha for bloquear o checkbox, a tela precisa dizer o motivo — hoje a mensagem só repete que o campo é obrigatório"
+    ],
+    [
+      "c03c",
+      "Com o checkbox marcado, alterar um campo de outra aba e salvar: a alteração não pode ser perdida"
+    ],
+    [
+      "c03d",
+      "Depois de corrigido, refazer o CEN-41 (gravar e reler o bloco de IS) e o CEN-48 (desmarcar o IS limpa os campos no banco, RF-24) — os dois ficaram sem medir nesta rodada por causa desta falha"
+    ]
+  ],
+  "04": [
+    [
+      "c04a",
+      "Porte da aba para a tela .NET Core, combinado para depois desta rodada: reaproveitar as SPs e a carga, trazer a camada de tela e tirar o ReformaTributaria = false fixo do ConfiguracaoImpostoService"
+    ],
+    [
+      "c04b",
+      "Já nascer com as três falhas desta rodada corrigidas, para não repetir o ajuste nas duas telas"
+    ]
+  ],
+  "05": [
+    [
+      "c05a",
+      "Padronizar o valor inicial dos sete campos de ad rem em \"0,0000\""
+    ]
+  ]
+}

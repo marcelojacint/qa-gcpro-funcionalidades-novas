@@ -178,6 +178,13 @@ Numere em sequência (`CAND-001`, `CAND-002`…) e não renumere: o número é c
     da legado → `TROCA DE TELA`, para o qa-gcpro") é o caso oposto: lá a tela nova existe e o certo é o da legado;
     aqui a tela corrigida é a legado. A validação parou, foi preciso levar a decisão ao testador sem precedente, e
     as oito partes ficaram registradas como "É A PRÓPRIA LEGADO", fora do vocabulário.
+  - card 2674 r1, 2026-12-23, Matheus Nascimento — o caso inverso, e com o mesmo buraco: o card pede a aba na
+    tela **.NET Core** (e descreve a legada como "não tem"), mas o dev entregou **na legada**. A triagem
+    classificou NOVA sem ter onde dizer isso, e o relatório também não tem campo para "em que tela a entrega
+    está": o cabeçalho tem só uma linha "Homolog", que eu tive de adaptar à mão. A ausência da aba na .NET Core
+    chegou a ser gravada como falha e só caiu depois que o testador restringiu o escopo ("foque testar na versão
+    do legado"), virando OBS-01 — meia leva de retrabalho. As duas ocorrências mostram o mesmo: falta vocabulário
+    para **onde** a entrega está, não só para o que ela é.
 - **Contradições:** nenhuma; a armadilha citada é vizinha, e a mudança precisa distingui-la, não removê-la.
 - **Mudança proposta:** acrescentar ao passo 5 a correlação `É A PRÓPRIA LEGADO` — "a parte não é tela nova nem
   funcionalidade nova: é a própria tela legada sendo corrigida (card de back-end do legado, regressão da legado).
@@ -203,3 +210,23 @@ Numere em sequência (`CAND-001`, `CAND-002`…) e não renumere: o número é c
   abra um registro já gravado com o valor de interesse, altere **outro** campo qualquer e salve; reabra e confira
   que o valor de interesse continua como estava. Pega a rotina de alteração que reescreve o registro inteiro a
   partir do formulário e perde (ou zera) o que não foi mexido."
+
+### CAND-009 — A sessão da legada cai no meio da leva e o print seguinte mostra a tela de login, sem erro: reconferir a sessão antes de cada leva e antes de salvar o print
+
+- **Estado:** CANDIDATO
+- **Categoria:** NAVEGADOR
+- **Escopo:** `.claude/skills/qa-funcionalidade-nova/references/navegador.md`, seções de login e de "Tropeços
+  conhecidos"; vale para a legada, única com sessão curta.
+- **Ocorrências:**
+  - card 2674 r1, 2026-12-23, Matheus Nascimento — a sessão caiu **duas vezes** na mesma rodada, sempre depois de
+    alguns minutos de navegação, e nas duas o teste em andamento se perdeu. Numa delas o print saiu com a tela de
+    login no lugar da tela medida e foi salvo assim: o arquivo parecia bom (1920×1080, nome certo) e só não entrou
+    no relatório porque eu o reabri. O `navegador.md` não fala em reentrar nem em reconferir a sessão, e em tela de
+    cadastro longa — a aba IBS/CBS/IS tem 22 campos — cair no meio custa o preenchimento todo.
+- **Contradições:** nenhuma. O CAND-001 (modal aberta faz o print mostrar a tela anterior) é o mesmo risco por
+  outra causa: print que parece válido e mostra outra coisa. Se os dois forem promovidos, cabe uma regra só sobre
+  conferir o que o print mostra antes de salvá-lo.
+- **Mudança proposta:** no `navegador.md`, antes de cada leva na legada, uma verificação barata de sessão (ler um
+  elemento que só existe logado, como `#linkConfiguracaoImpostoIndex`, e reentrar se não houver); e, na regra de
+  captura, "antes de salvar o print, confirme que ele mostra a tela que o cenário descreve — sessão caída e modal
+  aberta produzem arquivos com a aparência certa e o conteúdo errado".
