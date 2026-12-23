@@ -1,0 +1,14 @@
+{
+  "01": [
+    ["c01a", "\"SALVAR\" do \"+ NOVO\" de Linha: desabilitar no primeiro clique até a resposta voltar, para dois cliques seguidos não gravarem duas linhas"],
+    ["c01b", "Validação de nome único da Linha: garantir também no servidor, para a segunda submissão ser barrada com \"Já existe uma Linha cadastrada com o nome informado, verifique.\""]
+  ],
+  "02": [
+    ["c02a", "\"Margem própria (%)\": responder se há teto (por exemplo 100%) ou se qualquer percentual até 999,99% é válido"]
+  ],
+  "03": [
+    ["c03a", "\"Existe um Grupo vinculado à esta linha, verifique.\": tirar a crase (\"a esta linha\")"],
+    ["c03b", "\"Existe um Catálogo vinculado à esta linha, verifique.\": tirar a crase"],
+    ["c03c", "\"Existe um Cliente vinculado à esta linha, verifique.\": tirar a crase"]
+  ]
+}

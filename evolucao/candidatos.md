@@ -131,6 +131,11 @@ Numere em sequência (`CAND-001`, `CAND-002`…) e não renumere: o número é c
     CEN-01, logo abaixo em "### Discriminante", ficou vazia. O relatório passou pelo conferidor sem erro (a linha
     comentada não é lida) e o cenário seguiu marcado NÃO VERIFICADO até a conferência final. Evidência real num
     lugar que não vale, e um cenário medido contado como não medido.
+  - card 3043 r1, 2026-12-23, Matheus Nascimento — agora pelo outro lado: o script escrito para atualizar o status
+    dos 36 cenários casou `^\| (CEN-\d\d) \|` e **sobrescreveu as três linhas de exemplo** CEN-01, CEN-02 e CEN-03
+    de dentro do comentário `<!-- -->`, que tiveram de ser restauradas à mão. O conferidor não acusa (não lê o
+    comentário), então o estrago só aparece numa leitura atenta do arquivo. Mesma causa da primeira ocorrência:
+    IDs reais numa tabela de exemplo. Custou parte da rodada e exigiu uma guarda `dentro_comentario` no script.
 - **Contradições:** nenhuma — a própria `qa-funcionalidade-nova` já alerta para isso em "Escrita do relatório"
   ("os exemplos ... usam 'NN' no título"), mas a tabela de cenários do modelo não segue a própria regra.
 - **Mudança proposta:** trocar os IDs da tabela de exemplo por `CEN-NN`, `CEN-NN+1` e `CEN-NN+2` (ou `CEN-XX`), de

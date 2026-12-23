@@ -47,9 +47,9 @@ quitar; a montagem dos cenários seguinte propõe absorvê-la se cair no escopo 
 | Dimensão | Conta quando o card… | Rodadas sem medir | Última atualização |
 |---|---|---|---|
 | Controle negativo de permissão (usuário sem a permissão) | tem ação restrita a perfil | 0 | — |
-| Persistência reaberta (reabrir e conferir campo a campo) | grava | 0 | 2026-12-22 (card 2955 r1, medida — é o objeto do card) |
+| Persistência reaberta (reabrir e conferir campo a campo) | grava | 0 | 2026-12-23 (card 3043 r1, medida — reabertura campo a campo em CEN-05, CEN-12, CEN-15, CEN-17) |
 | Impressão lida em todas as páginas | gera PDF | 0 | — |
-| Responsividade (1366, tablet, celular) | tem tela nova ou mudada | 0 | 2026-12-21 (card 3042 r1, medida — 15/15) |
-| Celular físico (não emulado) | tem tela que o usuário usa no celular | 1 | 2026-12-21 (card 3042 r1, só emulado) |
+| Responsividade (1366, tablet, celular) | tem tela nova ou mudada | 0 | 2026-12-23 (card 3043 r1, medida — 15/15) |
+| Celular físico (não emulado) | tem tela que o usuário usa no celular | 2 | 2026-12-23 (card 3043 r1, só emulado) |
 | Integração externa real (SEFAZ de homologação, sandbox) | envia algo para fora | 1 | 2026-12-22 (card 2955 r1, não medida — CT-08 fora do escopo por decisão do testador) |
 | Volume (lista longa, documento com várias páginas, arquivo grande) | lista, imprime ou importa | 0 | — |

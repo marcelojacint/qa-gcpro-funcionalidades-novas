@@ -1,0 +1,114 @@
+# Funcionalidade — aba Esquadrias na Linha
+
+O que a funcionalidade faz na homolog, confirmado em validações. É o ponto de partida do reteste e de todo card
+que mexer na mesma área. Cada item traz a fonte: `(card NNNN rN, AAAA-MM-DD, testador)`.
+
+## Onde fica
+
+- Comercial > Desenv. de Produtos > Linha → "+ NOVO" ou "Editar" → janela "ADICIONAR LINHA" / "EDITAR LINHA" →
+  barra de abas "DADOS" | "ESQUADRIAS", com "ESQUADRIAS" **em último** *(card 3043 r1, 2026-12-23, Matheus
+  Nascimento)*.
+- A aba só existe quando a **unidade de negócio ativa é do segmento ESQUADRIAS**. Fora dele, a janela abre sem
+  barra de abas nenhuma — não é a aba desabilitada, é a barra inteira que não é renderizada (`.uk-tab` = 0 e
+  nenhum elemento `esq-` no HTML) *(card 3043 r1)*.
+- A troca de segmento vale **sem relogar**: mudar o segmento da unidade e reabrir a tela já muda a janela
+  *(card 3043 r1)*.
+- Ambiente do teste: unidade REPUBLICA INDUSTRIA DE ESQUADRIAS (id 149), segmento ESQUADRIAS, login `admin44`
+  *(card 3042 r1 e card 3043 r1)*.
+
+## Correlação com a legado
+
+- **NOVA, sem troca de tela.** A tela de Linha já é a tela nova, e a paridade dela foi encerrada CONFORME no
+  card 238 r2 do qa-gcpro (2026-12-16). Nenhum campo de esquadria existe na Linha da legado — o catálogo
+  `padroes-legado/linha.md` do qa-gcpro lista os campos e nenhum é de esquadria *(card 3043 r1, triagem)*.
+
+## Regras confirmadas
+
+- A aba tem **cinco campos**: "Perfil de contramarco padrão" (lista), "Desconto do contramarco" → "Largura (mm)"
+  e "Altura (mm)", "Acréscimo do arremate (mm)" e "Margem de lucro" *(card 3043 r1)*.
+- A lista "Perfil de contramarco padrão" traz **só matéria-prima ativa**; a inativa não entra *(card 3043 r1)*.
+- **Os cinco campos são opcionais.** Dá para cadastrar a linha sem abrir a aba, salvar com um campo só e apagar
+  todos depois — tudo grava e relê *(card 3043 r1)*.
+- "Margem de lucro" é uma escolha entre **"Usa a margem geral"** (valor `G`, vem marcado ao abrir, com o campo de
+  percentual `disabled`) e **"Margem própria (%)"** (valor `P`, habilita o campo). Voltar para "G" desabilita e
+  **limpa** o valor digitado. Cada escolha é relida como foi gravada *(card 3043 r1)*.
+- Os campos de medida e o de margem usam a **máscara de percentual/decimal padrão da casa**: digitar "22,5"
+  resulta em "2,25"; "2250" resulta em "22,50". O campo "Comissão" dos Parâmetros de Comissão Vendedor (tela
+  nova) se comporta igual — é padrão, não defeito *(card 3043 r1)*.
+- Letras não entram nos campos de medida; o sinal "-" é ignorado *(card 3043 r1)*.
+- **RN-03 cumprida:** tirar a unidade do segmento Esquadrias, salvar a linha e devolver o segmento traz os cinco
+  valores de volta, intactos. Salvar fora do segmento não apaga nem cria dado de esquadria *(card 3043 r1)*.
+- Abaixo dos campos fica a frase cinza, literal: "Estes são os valores padrão da linha. Cada tipologia pode
+  sobrescrevê-los na aba Opções." *(card 3043 r1)*.
+- **Quatro ícones de ajuda** na aba, um por grupo (um só no par "Largura"/"Altura"), com os textos verbatim do
+  card; os campos da aba "DADOS" não têm ícone *(card 3043 r1)*.
+
+### Mensagens literais
+
+- Sucesso ao salvar: "Linha salva com sucesso."
+- Linha sem nome: "O preenchimento do campo “Linha” é obrigatório."
+- Nome repetido: "Já existe uma Linha cadastrada com o nome informado, verifique."
+- Confirmação de exclusão: "Deseja realmente excluir esta Linha?" (CANCELAR / EXCLUIR)
+- Exclusão sem vínculo: "A linha foi excluída com sucesso."
+- **Travas novas desta entrega** (escritas sem crase):
+  - "Existe uma matéria-prima vinculada a esta linha, verifique." — excluir linha usada como linha de uma
+    matéria-prima
+  - "Existe uma matéria-prima vinculada a este banho, verifique." — excluir banho usado por uma matéria-prima
+  - "Existe uma linha vinculada a esta matéria-prima, verifique." — excluir a matéria-prima usada como perfil de
+    contramarco
+- **Travas antigas, que o CV-7 manda continuar valendo** (as três com a crase indevida "à", OBS-01 do card 3043 r1):
+  - "Existe um Grupo vinculado à esta linha, verifique."
+  - "Existe um Catálogo vinculado à esta linha, verifique."
+  - "Existe um Cliente vinculado à esta linha, verifique." — o vínculo do cliente é por "Linhas Liberadas"
+    (caixas de marcar) na aba "Dados Adicionais" do cadastro de Cliente *(card 3043 r1)*.
+- O campo "Linha" corta em **50 caracteres** *(card 3043 r1)*.
+- O "×" da janela fecha **sem perguntar**, descartando o que foi digitado *(card 3043 r1)*.
+
+## Banco
+
+- Os cinco campos ficam na tabela complementar **`Comercial_LinhaEsquadrias`**, não em `Comercial_Linha`:
+  PK clustered `Comercial_LinhaEsquadrias_PK` em `IdLinha` (1:1 de verdade), FK para `Comercial_Linha (IdLinha)`
+  com **delete Cascade** — é o que faz o complemento sair junto com a linha — e FK de `IdMateriaPrimaContramarco`
+  para `Almoxarifado_MateriaPrima (IdMateriaPrima)` com No Action (a trava do contramarco é da aplicação). Tem
+  auditoria própria (`IdUsuarioCadastro`, `DataCadastro`, `IdUsuarioUltimaAlteracao`, `DataUltimaAlteracao`)
+  *(card 3043 r1, consulta do testador)*.
+- **Salvar sem preencher nada cria o registro complementar com os cinco campos NULL**, em vez de não criar
+  registro. Sem efeito para o usuário e sem fonte que diga o contrário — não virou item *(card 3043 r1)*.
+
+## Parâmetros que mudam o comportamento
+
+- **Segmento da unidade de negócio** (Administração > unidade de negócio → "Segmento"): só `ESQUADRIAS` faz a
+  barra de abas e a aba "ESQUADRIAS" existirem na janela de Linha. Qualquer outro segmento: janela sem abas
+  *(card 3043 r1)*.
+
+## Decisões do testador
+
+- Achado "duplo clique em SALVAR cria duas linhas" → **FAL-01 (MÉDIA)** *(card 3043 r1, 2026-12-23, Matheus
+  Nascimento)*.
+- Achado "margem própria aceita 999,99%" → **CONF-01, pendente** com o dev/gestor: o card não fixa teto
+  *(card 3043 r1, 2026-12-23, Matheus Nascimento)*.
+- Achado "crase nas três mensagens antigas" → **OBS-01**, não pesa no resultado *(card 3043 r1, 2026-12-23,
+  Matheus Nascimento)*.
+
+## Massa útil
+
+Deixada na homolog para o reteste, por decisão do testador *(card 3043 r1, 2026-12-23)*, na unidade REPUBLICA
+INDUSTRIA DE ESQUADRIAS:
+
+- **QA LINHA 3043** — com os cinco campos preenchidos: perfil = "QA PERFIL CONTRAMARCO 3043", largura 15,00,
+  altura 8,00, arremate 25,00, margem própria 22,50
+- **QA LINHA 3043 B** — a duplicata que sobrou da FAL-01 (a outra foi excluída no teste de exclusão limpa)
+- **QA PERFIL CONTRAMARCO 3043** — matéria-prima ativa, tipo "QA ESQUADRIAS 3042", Perfil, linha =
+  "QA LINHA 3043", cor = "QA BANHO 3043"
+- **QA BANHO 3043** — banho usado pela matéria-prima acima
+- **QA GRUPO 3043**, **QA CATALOGO 3043**, **QA CLIENTE 3043** — serviram às três travas do CV-7; os vínculos com
+  a linha foram desfeitos no fim do teste, os registros continuam na base
+
+## Ainda não visto
+
+- Idempotência do script `20261221_LinhaEsquadrias.sql` (rodar duas vezes) e conferência de que `Comercial_Linha`
+  ficou com as colunas de antes — CV-2 *(fez falta: card 3043 r1)*.
+- A aba "Opções" da tipologia, que sobrescreve estes valores padrão: o card 3043 a cita na frase de ajuda, mas
+  não a entrega nem a toca *(fez falta: card 3043 r1)*.
+- Comportamento com **mais de uma matéria-prima ativa** na lista de perfil: a unidade tinha só uma
+  *(fez falta: card 3043 r1)*.
