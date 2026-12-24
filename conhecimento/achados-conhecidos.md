@@ -28,7 +28,36 @@ Numere `AC-01`, `AC-02`… em sequência; não renumere nem apague (o resolvido 
 
 | AC | Área | Defeito | Situação |
 |---|---|---|---|
+| AC-01 | PCP / Comercial / Estoque — combos de etapa | Relatório de Ficha Técnica e Produto de Terceiro listam as etapas de toda a base, sem filtrar o grupo econômico | ABERTO |
 
 ## Entradas
 
-Nenhuma até agora.
+### AC-01 — combos de etapa que não filtram o grupo econômico
+
+- **Situação:** ABERTO
+- **Onde:** Comercial > Desenv. de Produtos > Relatório de Ficha Técnica → filtro "Etapa" (`ddlEtapa`); e
+  Estoque > Cadastros > Produto de Terceiro → "+ Novo" → aba "Dados Adicionais" → combo "Utilizado Etapa"
+  (`form-etapa`)
+- **Como reproduzir:** logar com `admin44` (unidade REPUBLICA INDUSTRIA DE ESQUADRIAS, grupo próprio) → abrir
+  PCP > Produção > Etapa → "Buscar" sem filtro: a grid traz **"Total: 1 registro(s)"** (só "CORTE", id 252) →
+  abrir Comercial > Desenv. de Produtos > Relatório de Ficha Técnica → abrir o combo "Etapa": vêm **173 opções**,
+  entre elas quatro chamadas "CORTE" (ids 252, 209, 167 e 84) e nomes de outros ramos ("1 REMANCHE",
+  "10 REMANCHES", "COLAGEM DE STRASS") → o mesmo em Produto de Terceiro, aba "Dados Adicionais", "Utilizado Etapa"
+- **Observado:** os dois combos oferecem as etapas de **todos os grupos econômicos** da base. O usuário da
+  REPUBLICA, que tem uma etapa só, pode escolher no relatório e no cadastro de produto de terceiro etapas que não
+  são do grupo dele.
+- **Esperado:** só as etapas do grupo econômico da unidade ativa, como faz o combo "Etapa final" da aba PCP dos
+  Parâmetros - Unidade de Negócio, que na mesma sessão trouxe apenas "-- Selecione --" e "CORTE".
+- **Por que não é do card:** o card 3045 proíbe explicitamente mexer nos combos de etapa — "Não alterar nenhum
+  combo de etapa" (item 4 do "O que fazer") e "`IEtapaRepository` e a implementação — **não alterar nenhum método
+  de combo**" (RN-08) —, e o cenário CT-27 existe justamente para provar que eles **não** mudaram. O desvio é
+  anterior à entrega e o card não o toca. É o mesmo tipo de falha que o dev registrou no card 3043 (item 6: "a
+  tela Linha carrega, atualiza e exclui a linha só pelo id, sem conferir o grupo econômico").
+- **Ocorrências:** card 3045 r1, 2026-12-24, Matheus Nascimento (CEN-36 e CEN-37); e o **dev Rodrigo Diniz**, no
+  comentário de entrega do card 3045 (id 3415878, 2026-12-24), chegou ao mesmo achado por conta própria: "no
+  Produto de Terceiro, o combo 'Utilizado Etapa' lista etapas de todos os grupos econômicos, não só as do grupo
+  logado (a CORTE aparece 4 vezes). É anterior a esta entrega. Vale um card próprio?" — a pergunta dele sobre
+  abrir um card próprio está com o testador.
+- **Prints:** `validacoes/3045-aba-esquadrias-na-etapa/r1-2026-12-24-matheus-nascimento/prints/P03-homolog-grid-etapa-sem-colunas-novas.png`
+  (a grid da REPUBLICA com 1 registro) e `P07-homolog-combo-etapa-final-parametros.png` (o combo que filtra certo,
+  para contraste)

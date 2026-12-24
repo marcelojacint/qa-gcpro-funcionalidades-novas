@@ -230,3 +230,47 @@ Numere em sequência (`CAND-001`, `CAND-002`…) e não renumere: o número é c
   elemento que só existe logado, como `#linkConfiguracaoImpostoIndex`, e reentrar se não houver); e, na regra de
   captura, "antes de salvar o print, confirme que ele mostra a tela que o cenário descreve — sessão caída e modal
   aberta produzem arquivos com a aparência certa e o conteúdo errado".
+
+### CAND-010 — O comentário de entrega do dev chega depois da triagem e muda o esperado: reler os comentários do card antes de encerrar
+
+- **Estado:** CANDIDATO
+- **Categoria:** CENÁRIOS
+- **Escopo:** `.claude/skills/qa-funcionalidade-nova/SKILL.md`, passo 1 do encerramento ("Pendências numa mensagem
+  só") — e a nota do passo 3 da `qa-triagem-legado` que manda ler o comentário de entrega do dev junto dos
+  critérios.
+- **Ocorrências:**
+  - card 3045 r1, 2026-12-24, Matheus Nascimento — na triagem o card veio com `totalCount: 0` comentários e os
+    cenários foram escritos só a partir dos critérios de aceite. Às 13:29, com a rodada em andamento, o dev
+    publicou a entrega (id 3415878) dizendo que o banco mudou de forma em relação ao CV-1: em vez de três colunas
+    em `Producao_Etapa`, "os dados ficam numa tabela própria, `Producao_EtapaEsquadrias`, ligada 1 para 1 à
+    etapa". O esperado do CEN-52 (banco), mandado ao testador no M4, apontava para a tabela errada, e o cenário
+    **ficou NÃO VERIFICADO** — o único dos 62. O comentário também fechou o CEN-54 e confirmou o AC-01. A skill
+    lê o card uma vez, na triagem, e não manda reler antes de encerrar; num card cuja entrega o dev ainda estava
+    descrevendo, isso custou um cenário e mandou ao testador um passo a passo com o alvo errado.
+- **Contradições:** nenhuma. A `qa-triagem-legado` já manda ler o comentário de entrega do dev, mas só no começo:
+  o que falta é a releitura no fim.
+- **Mudança proposta:** no passo 1 do encerramento da `qa-funcionalidade-nova`, antes de montar a mensagem de
+  pendências: "releia os comentários do card (`wit_work_item`, comentários) e compare com os critérios que geraram
+  os cenários. Comentário novo desde a triagem — entrega do dev, ajuste, resposta do gestor — pode mudar o
+  esperado: registre a diferença no Histórico e corrija o cenário antes de encerrar. Comentário que chegou depois
+  de o passo a passo ter ido ao testador exige avisá-lo do que mudou."
+
+### CAND-011 — Filtro de combo "provado" com um só registro do lado filtrado: o cenário passa com filtro e sem, e o passo a passo não pede a segunda massa
+
+- **Estado:** CANDIDATO
+- **Categoria:** EXECUÇÃO
+- **Escopo:** "Leitura honesta" do passo 3 da `qa-funcionalidade-nova` (o parágrafo "Ausência", que já manda provar
+  que o instrumento mede) e o bloco de seis campos do passo a passo.
+- **Ocorrências:**
+  - card 3045 r1, 2026-12-24, Matheus Nascimento — o CEN-44 conferia se o combo da aba lista só o que pertence ao
+    grupo econômico da unidade. A base de teste tinha **um** registro do lado filtrado: o combo listando aquele
+    item é o mesmo resultado com filtro e sem filtro nenhum, e o cenário foi dado CONFORME pelo relato do testador
+    sem que nada separasse as duas hipóteses. Só apareceu na hora de escrever o resultado. É o mesmo risco que a
+    regra da "Ausência" já cobre para vazio e zero, pelo avesso: aqui o instrumento não mostra que **exclui**.
+- **Contradições:** nenhuma. Aproxima-se do CAND-005 (medição atraída pelo exemplo do modelo) só no efeito:
+  resultado com aparência de verificado.
+- **Mudança proposta:** na "Leitura honesta", ao lado de "Ausência": "**Filtro:** antes de dar por verificado um
+  filtro (combo, grid, permissão), confira que existe na base pelo menos um registro que o filtro **deve excluir**.
+  Sem ele, o teste passa com filtro e sem filtro, e não prova nada: o cenário fica NÃO VERIFICADO, com 'falta massa
+  do lado excluído' no motivo, ou o passo a passo pede ao testador que crie o registro excluído antes de olhar o
+  combo."
