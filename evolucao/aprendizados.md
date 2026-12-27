@@ -47,9 +47,9 @@ quitar; a montagem dos cenários seguinte propõe absorvê-la se cair no escopo 
 | Dimensão | Conta quando o card… | Rodadas sem medir | Última atualização |
 |---|---|---|---|
 | Controle negativo de permissão (usuário sem a permissão) | tem ação restrita a perfil | 1 | 2026-12-23 (card 2674 r1, não medida — CT-10, anti-IDOR por unidade de negócio: o `admin1` tem acesso às três unidades da base e não há usuário restrito) |
-| Persistência reaberta (reabrir e conferir campo a campo) | grava | 0 | 2026-12-24 (card 3045 r1, medida — CEN-09, CEN-10, CEN-11, CEN-13 e CEN-29: reabertos e conferidos campo a campo) |
+| Persistência reaberta (reabrir e conferir campo a campo) | grava | 0 | 2026-12-27 (card 3043 r2, medida — CEN-11, CEN-12 e CEN-17: reabertos e conferidos campo a campo, inclusive depois da saída e do retorno do segmento) |
 | Impressão lida em todas as páginas | gera PDF | 0 | — |
-| Responsividade (1366, tablet, celular) | tem tela nova ou mudada | 0 | 2026-12-24 (card 3045 r1, medida — 18/18) |
-| Celular físico (não emulado) | tem tela que o usuário usa no celular | 3 | 2026-12-24 (card 3045 r1, só emulado) |
+| Responsividade (1366, tablet, celular) | tem tela nova ou mudada | 0 | 2026-12-27 (card 3043 r2, medida — 15/15) |
+| Celular físico (não emulado) | tem tela que o usuário usa no celular | 4 | 2026-12-27 (card 3043 r2, só emulado — quarta rodada seguida) |
 | Integração externa real (SEFAZ de homologação, sandbox) | envia algo para fora | 2 | 2026-12-23 (card 2674 r1, não medida — CEN-72, NF-e com o CFOP da configuração de reforma) |
 | Volume (lista longa, documento com várias páginas, arquivo grande) | lista, imprime ou importa | 0 | — |

@@ -274,3 +274,65 @@ Numere em sequência (`CAND-001`, `CAND-002`…) e não renumere: o número é c
   Sem ele, o teste passa com filtro e sem filtro, e não prova nada: o cenário fica NÃO VERIFICADO, com 'falta massa
   do lado excluído' no motivo, ou o passo a passo pede ao testador que crie o registro excluído antes de olhar o
   combo."
+
+### CAND-012 — Massa compartilhada entre cards da mesma entrega esconde a trava que se quer medir: criar o registro só do teste antes de medir uma trava de exclusão
+
+- **Estado:** CANDIDATO
+- **Categoria:** EXECUÇÃO
+- **Escopo:** "Leitura honesta" do passo 3 da `qa-funcionalidade-nova` e a regra "Ação destrutiva … só num registro
+  criado para o teste" do mesmo passo.
+- **Ocorrências:**
+  - card 3043 r2, 2026-12-27, Matheus Nascimento — o CEN-30 media "Existe uma matéria-prima vinculada a este
+    banho, verifique." ao excluir o "QA BANHO 3043". Veio outra mensagem: "Existe uma etapa vinculada a este
+    banho, verifique." A massa do card 3045, da mesma entrega, tinha ligado uma etapa àquele banho, e a trava da
+    etapa dispara antes. A mensagem esperada **existe** e funciona — o teste é que não a alcançava. Isolei criando
+    o "QA BANHO 3043 R2", apontando a cor da matéria-prima para ele, medindo e devolvendo a cor. Custou uma leva
+    inteira, e um relatório apressado teria registrado FAL numa trava que está certa.
+  - card 3043 r2, 2026-12-27, Matheus Nascimento — o mesmo na Linha, pelo avesso: a trava da matéria-prima da "QA
+    LINHA 3043" dispara antes das três do CV-7, e as três só puderam ser medidas numa linha livre, ligando e
+    desligando um vínculo de cada vez.
+- **Contradições:** nenhuma. A regra de ação destrutiva já manda usar registro criado para o teste; o que falta é
+  dizer que **um registro de teste de outro card não é registro só seu**, e que travas em cadeia escondem umas às
+  outras.
+- **Mudança proposta:** na "Leitura honesta": "**Travas em cadeia:** quando o esperado é uma mensagem de trava,
+  o registro tem de ter **só** o vínculo que se quer medir. Vínculo de outro card da mesma entrega conta como
+  vínculo: a primeira trava dispara e esconde as outras. Crie o registro do teste, ligue um vínculo de cada vez e
+  desfaça antes do seguinte — e nunca desfaça vínculo da massa de outro card para medir o seu."
+
+### CAND-013 — Bloco de evidência montado em lote a partir do texto do cenário afirma o que o print não mostra: a legenda sai da imagem, não do relatório
+
+- **Estado:** CANDIDATO
+- **Categoria:** ENTREGA
+- **Escopo:** passo 5 do encerramento da `qa-funcionalidade-nova` ("Prints certos") e a seção "Escrita do
+  relatório" (o texto alternativo depois de "—").
+- **Ocorrências:**
+  - card 3043 r2, 2026-12-27, Matheus Nascimento — os 37 blocos de Evidências foram montados por um script, a
+    partir do texto de cada cenário, sem reabrir as imagens. A legenda do P05 ficou "a aba ESQUADRIAS com os
+    valores digitados, entre eles a margem no teto da máscara", e o print tinha os campos de mm com "9999" e a
+    "Margem própria (%)" **vazia** — era o print citado como evidência da CONF-01, o único item a confirmar da
+    rodada. Só o passo 5 pegou, no fim do encerramento; precisei voltar à homolog para capturar o P44.
+- **Contradições:** nenhuma. O passo 5 já existe e funcionou — o candidato é sobre não criar o erro antes.
+- **Mudança proposta:** no passo 5, acrescentar: "a conferência vale **em dobro** para print cuja legenda foi
+  escrita sem a imagem aberta (bloco montado em lote, por script)". E na "Escrita do relatório": "o texto depois
+  de '—' descreve **o que se vê na imagem**, não o que o cenário mediu; se a frase precisar de algo que o print
+  não mostra, o print está errado ou falta um."
+
+### CAND-014 — Falta nos modelos o cenário de duas sessões gravando ao mesmo tempo: o T13 só cobre o duplo clique, que a tela resolve desabilitando o botão
+
+- **Estado:** CANDIDATO
+- **Categoria:** MODELO
+- **Escopo:** `modelos-de-teste/transversal-telas-novas.md`, ao lado do T13 (duplo clique em gravar).
+- **Ocorrências:**
+  - card 3043 r2, 2026-12-27, Matheus Nascimento — a r1 tinha reprovado o card pelo T13, e o dev corrigiu
+    desabilitando o botão "SALVAR". A correção resolve o duplo clique, mas é **da tela**: nada ali prova que a
+    unicidade do nome existe no servidor, que era o segundo ajuste pedido (`c01b`) e o que de fato impede o dado
+    duplicado. O único cenário que separou as duas coisas foi o CEN-39, escrito na hora: duas abas do navegador
+    salvando o mesmo nome em paralelo — uma gravou, a outra recebeu a mensagem pelo retorno do POST. Nenhum modelo
+    pede esse cenário.
+- **Contradições:** nenhuma. Complementa o T13 em vez de substituí-lo: o T13 continua medindo o que o usuário faz
+  sem querer; este mede se a regra existe onde ela vale.
+- **Mudança proposta:** acrescentar ao transversal, depois do T13: "**T13b — duas sessões gravando o mesmo
+  registro.** Onde a tela proíbe duplicata (nome, código, chave), abra a mesma tela em duas abas, preencha o mesmo
+  valor nas duas e dispare o salvamento junto. Esperado: um grava e o outro recebe a mensagem de duplicidade da
+  própria tela, com um registro só na lista. Se as duas gravarem, a validação está só no navegador. Vale sempre
+  que o T13 tiver apontado algo, porque a correção do T13 costuma ser de tela."

@@ -1,0 +1,7 @@
+{
+  "01": [
+    ["c01a", "\"Existe um Grupo vinculado \u00e0 esta linha, verifique.\": tirar a crase (\"a esta linha\")"],
+    ["c01b", "\"Existe um Cat\u00e1logo vinculado \u00e0 esta linha, verifique.\": tirar a crase"],
+    ["c01c", "\"Existe um Cliente vinculado \u00e0 esta linha, verifique.\": tirar a crase"]
+  ]
+}
