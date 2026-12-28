@@ -58,7 +58,12 @@ manda os prints. Sozinha, pergunte, como a `qa-funcionalidade-nova` pergunta.
 "Visualizar" e no "Editar" (no 230, o modal dos passos tinha lixeira e "+" só no "Editar", e foi ali que eles
 saíram da tela no celular); as confirmações.
 
-**Tamanhos** — 1366×768 (notebook), tablet 768×1024 (em pé) e celular 390×844. Se o testador trouxer outro
+**Tamanhos** — 1366×768 (notebook), tablet 768×1024 (em pé) e celular 390×844. São os tamanhos mais usados, e o
+teste é neles: **não varra largura por largura**. Defeito visto de passagem em outra largura só vira achado se um
+aparelho comum cair nela (ex.: 820×1180, o iPad Air, já com o menu lateral aberto a partir de 770 px). Numa faixa
+estreita sem aparelho comum, diga isso no achado e recomende descartar. *(C34 do qa-gcpro, trazida em 2026-12-28:
+222 r2 e r3, 223 r2 e 224 r1, VictorMsL — "é mais futuro pegar as resoluções mais usadas e testar nelas")*
+Se o testador trouxer outro
 (ex.: 440×956, o celular do testador no 230), entra também.
 
 Monte o Checklist com uma linha por estado e tamanho antes de começar, e diga numa linha quantos itens deu
@@ -127,8 +132,9 @@ Junto, o **"Como ver"** por extenso: o modo dispositivo e o tamanho, a URL, o me
 ícone e o ponto a olhar — o testador acha o ponto sem perguntar. Numere os achados seguindo a numeração da
 conversa (se a validação parou no Achado 17, este é o 18).
 
-Respostas: "validar <severidade>" → RESP; "ajuste visual" → VIS; "descartar" → a linha do checklist fica
-CONFORME, com a decisão no Histórico. Só depois da resposta, grave o item, a linha do checklist e o Histórico, e
+Respostas: "validar" ou "problema" (com ou sem severidade) → RESP; "ajuste visual" → VIS; "descartar" → a linha
+do checklist fica CONFORME, com a decisão no Histórico. **A severidade é sua:** pergunte só se é problema, ajuste
+visual ou descartar; a que o testador der por conta própria vale. *(trazida do qa-gcpro em 2026-12-28)* Só depois da resposta, grave o item, a linha do checklist e o Histórico, e
 siga. O mesmo problema em outro estado ou tamanho amplia o item que já existe ("Outras ocorrências"), não cria
 outro — o dev corrige o que está listado.
 
@@ -152,8 +158,9 @@ O modelo está em [assets/modelo-responsividade.md](assets/modelo-responsividade
 Com `rodada_anterior`, leia o `responsividade.md` dela: cada RESP e VIS de lá é reconferido no mesmo estado e
 tamanho. Acrescente ao arquivo novo a seção "## Rodada anterior", logo depois do Resumo: uma tabela Item ·
 Situação · Evidência, uma linha por item (`r1 RESP-01 — título`), com a situação `CORRIGIDO`, `PERSISTE (RESP-NN)`
-ou `NÃO VERIFICADO`. O que persiste mantém o número. Depois, a varredura de sempre — correção costuma quebrar o
-vizinho.
+ou `NÃO VERIFICADO`. O que persiste mantém o número. Cada item se confere **contra o que foi pedido** (a Sugestão
+ao dev e as imagens do comentário no card), nunca contra o relato do dev. *(C44 do qa-gcpro, trazida em
+2026-12-28)* Depois, a varredura de sempre — correção costuma quebrar o vizinho.
 
 ## 7. Encerrar
 
