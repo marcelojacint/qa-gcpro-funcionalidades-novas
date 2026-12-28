@@ -41,8 +41,14 @@ navegador (login, avisos, PDF, sessão que cai, relatório pesado) está em
   `GCPro` não tem branch `main`**: a branch vem do card ou do comentário do dev (ex.: `feat/3040-Esquadrias-Cadastro`),
   e `list_directory` numa pasta grande estoura o limite — liste por subpasta. Os scripts de migração de banco ficam
   em `scripts/Modelagem/`, com a data no nome; `Database/Tables/<área>/` guarda a definição espelho, que **não** é o
-  script aplicado. `depende-de: azure-devops` *(CAND-002, virada terreno em 2026-12-28: 2955 r1, 3041 r1 e a
-  manutenção de 28/12, Matheus Nascimento)*
+  script aplicado. **O arquivo de migração do card pode não estar na branch servida por padrão**: a `get_content`
+  aceita `versionType: "Commit"`, e o commit vem da lista de relações do card (`wit_work_item` com
+  `expand: "Relations"`, as entradas `ArtifactLink` com `name: "Fixed in Commit"`). `depende-de: azure-devops`
+  *(CAND-002, virada terreno em 2026-12-28: 2955 r1, 3041 r1 e a manutenção de 28/12; 4ª ocorrência no card 3045
+  r3, 2026-12-28, Matheus Nascimento — `search_code` por `EtapaAcompanhamentoEsquadrias` e por
+  `Producao_EtapaEsquadrias` voltou `count: 0` com `infoCode` 15 e 17, e o
+  `scripts/Modelagem/20261223_EtapaAcompanhamentoEsquadrias.sql` não estava na branch padrão, cuja pasta
+  `Modelagem/` para no `20261207`; foi lido pelo commit `f142b79a`, vinculado ao card)*
 
 ## Débito de cobertura
 
@@ -54,9 +60,9 @@ quitar; a montagem dos cenários seguinte propõe absorvê-la se cair no escopo 
 | Dimensão | Conta quando o card… | Rodadas sem medir | Última atualização |
 |---|---|---|---|
 | Controle negativo de permissão (usuário sem a permissão) | tem ação restrita a perfil | 1 | 2026-12-23 (card 2674 r1, não medida — CT-10, anti-IDOR por unidade de negócio: o `admin1` tem acesso às três unidades da base e não há usuário restrito) |
-| Persistência reaberta (reabrir e conferir campo a campo) | grava | 0 | 2026-12-28 (card 3044 r1, medida — CEN-15 e CEN-30: os 11 valores relidos campo a campo depois de recarregar e buscar de novo, e de novo depois do ciclo tirar/devolver o segmento; na reabertura da rodada, também conferidos **no banco**, linha a linha, pelo testador) |
+| Persistência reaberta (reabrir e conferir campo a campo) | grava | 0 | 2026-12-28 (card 3045 r3, medida — CEN-09 a CEN-16 pela tela e, pela primeira vez neste card, **no banco**: o CEN-68 mostrou os quatro registros com ordem e peso vazios gravados como `NULL`, não como zero) |
 | Impressão lida em todas as páginas | gera PDF | 0 | — |
-| Responsividade (1366, tablet, celular) | tem tela nova ou mudada | 0 | 2026-12-27 (card 3044 r1, medida — 10/10, com 360 px a mais porque o card o exige por escrito) |
+| Responsividade (1366, tablet, celular) | tem tela nova ou mudada | 0 | 2026-12-28 (card 3045 r3, medida — 21/21, com um estado a mais que a r2: o aviso do limite de 30 s sobre a janela aberta) |
 | Integração externa real (SEFAZ de homologação, sandbox) | envia algo para fora | 2 | 2026-12-23 (card 2674 r1, não medida — CEN-72, NF-e com o CFOP da configuração de reforma) |
 | Volume (lista longa, documento com várias páginas, arquivo grande) | lista, imprime ou importa | 0 | — |
 

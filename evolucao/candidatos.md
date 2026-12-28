@@ -46,7 +46,7 @@ Numere em sequência (`CAND-001`, `CAND-002`…) e não renumere: o número é c
 Última auditoria: 2026-12-28 (Matheus Nascimento: promovidas CAND-001+009+016 fundidas, CAND-003, CAND-005,
 CAND-006, CAND-017 e a nova CAND-020; CAND-002 descartada por virar terreno; CAND-019 passou a CONFIRMADO com três
 cards. Critério de promoção revisto no mesmo dia. Ativos que seguem CANDIDATO: 004, 007, 008, 010, 011, 012, 013,
-014, 015, 018).
+014, 015, 018). Acrescentadas no encerramento do 3045 r3, 2026-12-28: CAND-021 e CAND-022.
 
 ### CAND-001 — Modal aberta bloqueia a navegação e os prints da leva seguinte mostram a tela anterior, sem erro: fechar e confirmar o fechamento antes de sair da tela
 
@@ -482,6 +482,57 @@ cards. Critério de promoção revisto no mesmo dia. Ativos que seguem CANDIDATO
     (mm)" da REPUBLICA, digitei "500" esperando "5,00"; o campo gravou "500,00", e "777" virou "777,00". A base de
     homologação ficou com valor errado até a conferência campo a campo. É o mesmo comportamento do 3043 r2, que não
     tinha sido trazido para o catálogo desta tela.
+  - card 3045 r3, 2026-12-28, Matheus Nascimento — **ocorrência depois da promoção, no mesmo dia**: o catálogo
+    dizia "o peso formata sozinho (225 → 2,25)" e previ máscara da direita para a esquerda em qualquer tamanho.
+    Medido: com 1–2 dígitos o valor fica inteiro ("12" = 12%, "50" = 50%, comprovado pelo medidor da soma) e só
+    com 3 ou mais a máscara age. A regra promovida existia e não impediu o erro — porque ela manda medir a máscara
+    **no campo**, e o que enganou foi a frase do catálogo, que descreve a máscara sem dizer a partir de quantos
+    dígitos ela age. Sinal para a auditoria seguinte: talvez falte ao modelo de catálogo exigir **a faixa** em que
+    a máscara atua, não só que ela existe.
 - **Contradições:** nenhuma. A regra "campo digitado tecla por tecla" (decisão do time) trata de **como** digitar;
   esta trata de **o que o campo faz** com o que foi digitado.
 - **Mudança proposta:** aplicada — ver Estado.
+
+### CAND-021 — O `gerar_relatorio_dev.py` conta cenários e pontos do checklist de um jeito que o `conferir_relatorio.py` não confirma, e o retorno ao dev sai errado
+
+- **Estado:** CANDIDATO
+- **Categoria:** SCRIPT
+- **Escopo:** `.claude/skills/qa-funcionalidade-nova/scripts/gerar_relatorio_dev.py`, a contagem de cenários não
+  verificados (linha 345) e o bloco "O que foi corrigido".
+- **Ocorrências:**
+  - card 3045 r3, 2026-12-28, Matheus Nascimento — dois erros na mesma geração. **(a)** o filtro
+    `^\| (CEN-\d+) \|.*\| NÃO VERIFICADO \|` casa com qualquer célula da linha, e as tabelas de reteste têm a
+    coluna "Antes": contou 4 cenários não verificados quando eram 2, incluindo o CEN-52 e o CEN-69, que vinham
+    NÃO VERIFICADO da r2 e fecharam CONFORME nesta rodada. O `conferir_relatorio.py`, que lê a última coluna,
+    dizia 67 de 69 na mesma hora. **(b)** o bloco "O que foi corrigido" conta **itens do relatório**, não pontos
+    do checklist que foi entregue ao dev: saiu "rodada r2, 1 ponto" quando o checklist de 27/12 tinha dois
+    (`c01a` e `c01b`), e o `c01a` **não foi feito**. Publicado como veio, o comentário diria ao dev que ele
+    cumpriu os dois. Os dois foram corrigidos à mão, e o retorno teve de ser reescrito inteiro.
+- **Contradições:** nenhuma. É vizinho da CAND-017 (promovida em 2026-12-28), que fez o script recusar "card
+  aprovado" com resultado inconclusivo — e que funcionou nesta rodada. O defeito aqui é de contagem, não de
+  veredito.
+- **Mudança proposta:** ler o status do cenário na **última** célula da linha, como o `conferir_relatorio.py` faz
+  (`\| ([^|]+) \|\s*$`), em vez de procurar o texto em qualquer posição; e montar o "O que foi corrigido" a
+  partir do `checklist-dev.json` da rodada anterior, um ☑/☐ por ponto, deixando em ☐ o que o relatório não
+  confirma — nunca em ☑ por omissão.
+
+### CAND-022 — O `conferir_relatorio.py` não aceita `FORA DO ESCOPO` como status de cenário, mas o da responsividade aceita: a decisão do testador obriga a apagar linhas da tabela
+
+- **Estado:** CANDIDATO
+- **Categoria:** CLASSIFICAÇÃO
+- **Escopo:** `.claude/skills/qa-funcionalidade-nova/scripts/conferir_relatorio.py` (`STATUS_CENARIO`, linha 32) e
+  `SKILL.md`, passo 4 ("Status de cada cenário").
+- **Ocorrências:**
+  - card 3045 r3, 2026-12-28, Matheus Nascimento — a rodada fechou 0 falhas com dois cenários NÃO VERIFICADO
+    (CEN-50, inalcançável por desenho; CEN-53, sem massa na base). O testador decidiu, no encerramento, pôr os
+    dois fora do escopo e encerrar CONFORME. O `conferir_relatorio.py` só aceita seis status, e `FORA DO ESCOPO`
+    não é um deles, enquanto o `conferir_responsividade.py` o aceita no checklist. A saída foi **tirar as duas
+    linhas das tabelas de cenários** e abrir uma seção "Fora do escopo desta rodada" com o motivo e o que seria
+    preciso para medi-los. Funcionou, mas apagar linha de tabela é o jeito mais fácil de informação sumir sem
+    ninguém notar — e a decisão do testador fica guardada em prosa, não no status, de modo que o reteste seguinte
+    não a encontra olhando a tabela.
+- **Contradições:** nenhuma. As métricas já registram "tirados do escopo pelo testador" em texto livre desde o
+  3041 r1, o que mostra que a situação é recorrente e hoje não tem onde morar no relatório.
+- **Mudança proposta:** aceitar `FORA DO ESCOPO` nos dois conferidores, exigindo o motivo na coluna Homolog (como
+  já se exige do NÃO VERIFICADO) e contando o cenário como verificado para efeito de resultado; e dizer no passo 4
+  da skill que só o testador põe um cenário nesse status, com a decisão no Histórico.

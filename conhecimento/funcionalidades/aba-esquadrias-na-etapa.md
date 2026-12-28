@@ -43,9 +43,14 @@ fontes. Seção sem fato fica vazia.
 - **Medidor da soma**, que recalcula ao vivo enquanto se digita: "Soma dos pesos: 100%" em verde com ícone de
   check quando fecha; "Soma dos pesos: 110% (sobram 10%)" ou "(faltam 40%)" quando não. O atributo
   `data-soma-outras` traz a soma das demais etapas.
-- **Formato dos campos:** o peso formata sozinho ("225" → "2,25"; "10000" → "100,00"); a ordem só aceita dígitos
-  ("ab-7c9" → "79") e corta em 3 ("12345" → "123"); o peso tem teto em 999,99 ("9999999" → "999,99"); peso 0 e
-  peso 100 são aceitos.
+- **Formato dos campos:** a ordem só aceita dígitos ("ab-7c9" → "79") e corta em 3 ("12345" → "123"); o peso
+  tem teto em 999,99 ("9999999" → "999,99"); peso 0 e peso 100 são aceitos.
+- **A máscara do peso só age com 3 dígitos ou mais**, não da direita para a esquerda em qualquer tamanho:
+  "12" fica 12% e "50" fica 50% (comprovado pelo medidor da soma), enquanto "225" → "2,25", "2500" → "25,00" e
+  "10000" → "100,00". A regra é a `percentual` da classe de regras compartilhada do `pcp.js`
+  (`hi.formatar` → `(+C).toFixed(2).replace(".", ",")` ao carregar valor sem vírgula), da plataforma — **não é
+  deste card** (card 3045 r3, 2026-12-28; na r1 e na r2 o catálogo dizia só "o peso formata sozinho", o que fez a
+  previsão da r3 errar).
 - **Os três campos são opcionais:** salvar sem tocar na aba grava a etapa normalmente, e apagar ordem e peso de
   uma etapa preenchida grava vazio, sem mensagem de obrigatório.
 - **Os valores valem por grupo econômico, não por unidade** — a Etapa não tem unidade, o cliente vem pelo Posto
@@ -74,6 +79,18 @@ fontes. Seção sem fato fica vazia.
 - O `POST /PCP/Etapa/Atualizar` ficou **pendente por mais de 40 s** uma vez em sete gravações, com o "Salvar"
   desabilitado e sem mensagem, embora os valores tivessem sido gravados; não se reproduziu (FAL-02 do card 3045
   r1, registrada para o dev revisar).
+- **Limite de espera de 30 s no "Salvar" da Etapa**, entregue na r3 (commit `f142b79a`, 2026-12-28) e a correção
+  da r1/r2 FAL-02. O `$.ajax` do "Salvar" leva `timeout: 3e4`; estourado, o `.fail` trata o `"timeout"` **antes**
+  do "Erro ao salvar." e devolve, com o texto literal: "O sistema não respondeu em 30 segundos. Feche a janela,
+  clique em Buscar e confira se a etapa foi gravada antes de salvar de novo." (toast `warning`). Medido na r3:
+  aviso aos 30,04 s na edição e aos 30,07 s no cadastro; o `.always` reabilita o mesmo botão e zera a guarda do
+  duplo clique, de modo que o "Salvar" volta a funcionar; a janela **fica aberta** com o que foi digitado (só o
+  `.done` a fecha); um clique retém **um** pedido só; e, liberado o caminho, o clique seguinte gravou em 1,68 s.
+  Vale no cadastro e na edição, em qualquer segmento — é um caminho só para `Inserir` e `Atualizar`.
+- **Como medir o limite sem envolver o servidor:** a homolog responde em ~3 s, então o limite não dispara
+  sozinho. Segurar o `POST` dentro do navegador (`page.route` que nunca resolve) mede a metade do cliente sem que
+  nada saia da máquina — foi o método aprovado pelo testador na r3. Ele **não** cobre o caso da r1, em que o
+  servidor recebeu e gravou; isso continua por medir.
 
 - **Aviso da soma ao salvar**, corrigido na r2: salvar uma etapa com a soma do grupo diferente de 100% devolve,
   junto do toast de sucesso, "A soma dos pesos está em NN%. O painel só mostra o percentual certo com a soma em
@@ -99,6 +116,24 @@ fontes. Seção sem fato fica vazia.
   MN VARIEDADES, a grid traz 147 etapas e nenhuma "QA ETAPA 3045"; os combos de Relatório de Ficha Técnica,
   Produto de Terceiro e da aba "Etapas" da Referência trazem 175 ou 176, com as etapas de toda a base e quatro
   "CORTE" — é o AC-01, não é deste card (card 3045 r2, 2026-12-27).
+- **O banco, medido na r3** (card 3045 r3, 2026-12-28, consultas rodadas pelo testador): a entrega **não** pôs
+  três colunas em `Producao_Etapa`, como o CV-1 dizia; criou a tabela `dbo.Producao_EtapaEsquadrias`, 1 para 1 com
+  a etapa, em 2026-12-23 14:17:06. Colunas: `IdEtapa` INT NOT NULL, `OrdemAcompanhamento` SMALLINT **NULL**,
+  `PesoAcompanhamento` DECIMAL(5,2) **NULL**, `MarcadaObra` BIT NOT NULL, mais a auditoria
+  (`IdUsuarioCadastro`, `DataCadastro` obrigatórios; `IdUsuarioUltimaAlteracao`, `DataUltimaAlteracao` anuláveis).
+  **Nenhum trigger.** PK `Producao_EtapaEsquadrias_PK`, clusterizada e única por `IdEtapa` — é o que garante o
+  1 para 1. FK `Producao_Etapa_Producao_EtapaEsquadrias_FK1` para `Producao_Etapa.IdEtapa` com
+  **ON DELETE CASCADE** e `NO_ACTION` no update.
+- O `DECIMAL(5,2)` da coluna do peso é o que explica o teto de **999,99** visto no campo da tela.
+- **Os vazios da aba vão ao banco como `NULL`, nunca como zero** (card 3045 r3, 2026-12-28): a etapa salva sem peso
+  fica com `PesoAcompanhamento` NULL, e a salva sem ordem nem peso fica com os dois NULL.
+- O script `20261223_EtapaAcompanhamentoEsquadrias.sql` está em **`scripts/Modelagem/`, fora da `main`** (a pasta
+  da main para no `20261207`): ele vem dos commits do card, PR 755, e foi lido no commit `f142b79a`. É
+  **idempotente** — três `DROP COLUMN` guardados por `IF COL_LENGTH('dbo.Producao_Etapa', ...) IS NOT NULL` (resto
+  da primeira versão, que criava as colunas em `Producao_Etapa`) e o `CREATE TABLE` guardado por
+  `IF OBJECT_ID('dbo.Producao_EtapaEsquadrias', 'U') IS NULL`, com a PK e a FK dentro dele; não há DDL solta.
+  Rodado uma segunda vez na homolog em 2026-12-28 11:35:31: "Comandos concluídos com êxito.". Cópia em
+  `validacoes/3045-aba-esquadrias-na-etapa/r3-2026-12-28-matheus-nascimento/anexos-dev/`.
 - Funções da tela, úteis ao próximo reteste: `abrirEditar(<id>)`, `excluir(<id>)` nas ações da linha, e o
   "BUSCAR" sem filtro traz o grupo inteiro.
 
@@ -118,6 +153,10 @@ fontes. Seção sem fato fica vazia.
   código e a publicação da homolog que ele aponta (10:20–10:31 de 24/12) não bate com a janela do travamento, que
   os prints da r1 põem entre 09:49:30 e 10:22:50, perto do começo dessa faixa.
 - Os testes que gravam foram liberados de uma vez, pela tabela inteira (card 3045 r2, 2026-12-27).
+- A r1/r2 **FAL-02 está corrigida** na r3 (card 3045 r3, 2026-12-28): o limite de 30 s dispara, avisa com o texto
+  literal, devolve o botão, mantém a janela aberta, não reenvia o pedido e o clique seguinte grava.
+- O limite de 30 s pode ser medido **segurando o `POST` dentro do navegador**, já que a homolog responde em ~3 s
+  (card 3045 r3, 2026-12-28, Matheus Nascimento) — extensão da regra C35 do `navegador.md`.
 
 ## Massa útil
 
@@ -136,6 +175,10 @@ fontes. Seção sem fato fica vazia.
 - Categoria **QA CATEGORIA 3045** (catálogo QA CATALOGO 3043), também mantida: o campo "Categoria" da referência é
   obrigatório e a base não tinha nenhuma.
 - **Antes de excluir a QA ETAPA 3045 C**, desvincule-a da referência 46291, senão a trava barra.
+- **Para achar a QA REFERENCIA 3045 R2 no "BUSCAR" da Referência, ponha "Comercializável" em "Todos".** O filtro
+  nasce em "Sim" e a referência de teste é "Não", então a busca devolve "Nenhum registro encontrado." e parece
+  que a massa sumiu (card 3045 r3, 2026-12-28 — custou tempo da rodada). A linha usa
+  `onclick="abrirEdicao(46291)"`; a Unidade de Negócio usa `button[data-action="editar"][data-id="149"]`.
 - O grupo econômico da REPUBLICA tem **uma unidade só** ("Total: 1 registro(s)" em Administração > Unidade de
   Negócio com o `admin44`). O `admin1` / `ADM_PROD_1` fica em outro grupo, **MN VARIEDADES** (BIJU, FÁBRICA,
   LOJA), nenhuma com o segmento ESQUADRIAS — por isso não há como comparar a mesma etapa em duas unidades do
@@ -143,13 +186,14 @@ fontes. Seção sem fato fica vazia.
 
 ## Ainda não visto
 
-- O **banco**: o CV-1 do card falava em três colunas anuláveis em `Producao_Etapa`, mas o dev entregou a tabela
-  própria **`Producao_EtapaEsquadrias`**, 1 para 1 com a etapa, pelo script
-  `20261223_EtapaAcompanhamentoEsquadrias.sql` — aplicado em homologação e **ainda não em produção**. A conferência
-  das colunas anuláveis, do trigger e da idempotência precisa ser refeita contra essa tabela (fez falta: card 3045
-  r1 e r2 — na homolog quem roda consulta é o testador).
 - A **mesma etapa vista de duas unidades do mesmo grupo econômico**: não há massa para isso (ver "Massa útil").
-  Medir exigiria criar uma segunda unidade com o segmento ESQUADRIAS (fez falta: card 3045 r1 e r2).
-- O **celular físico**: só a emulação foi medida (fez falta: card 3045 r1 e r2).
+  Medir exigiria criar uma segunda unidade com o segmento ESQUADRIAS (fez falta: card 3045 r1, r2 e r3).
+- O **celular físico**: só a emulação foi medida (fez falta: card 3045 r1, r2 e r3). A emulação da r3 cobriu
+  7 estados × 3 tamanhos (1366×768, 768×1024 e 390×844), inclusive o aviso de 30 s sobre a janela aberta, tudo
+  CONFORME.
+- O **caso da r1 FAL-02 pelo lado do servidor**: na r1 o `POST` ficou pendente mais de 40 s e **os valores foram
+  gravados**. O limite de 30 s só trata o cliente — a janela do servidor que recebeu e gravou sem responder segue
+  sem medir, e o `c01a` (ler o log do Application Insights) não foi feito pelo dev, por falta de acesso
+  (card 3045 r3, 2026-12-28).
 - O **painel de andamento da gerência** em si, que consome ordem, peso e a marcação: não há tela dele nesta
   entrega, então o efeito dos três campos ainda não foi visto (fez falta: card 3045 r1).

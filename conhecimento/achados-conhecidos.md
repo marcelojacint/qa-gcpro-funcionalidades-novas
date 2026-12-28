@@ -66,7 +66,11 @@ Numere `AC-01`, `AC-02`… em sequência; não renumere nem apague (o resolvido 
   logado (a CORTE aparece 4 vezes). É anterior a esta entrega. Vale um card próprio?" — a pergunta dele sobre
   abrir um card próprio está com o testador. **Terceira tela, card 3045 r2, 2026-12-27, Matheus Nascimento**
   (CEN-33): a aba "Etapas" da Referência, com 175 opções e quatro "CORTE" — as três etapas QA do grupo da
-  REPUBLICA aparecem ali como quaisquer outras.
+  REPUBLICA aparecem ali como quaisquer outras. **Card 3045 r3, 2026-12-28, Matheus Nascimento** (CEN-36, CEN-37
+  e CEN-33): o defeito **segue aberto** nas três telas depois do ajuste do dev — Referência aba "Etapas" com 176
+  opções, Produto de Terceiro e Relatório de Ficha Técnica com 177, e quatro "CORTE" em cada uma; a grid de Etapa
+  da REPUBLICA continua com 4 registros. A entrega da r3 (limite de espera de 30 s) não toca os combos, como o
+  card manda. A pergunta do dev sobre abrir um card próprio continua com o testador.
 - **Prints:** `validacoes/3045-aba-esquadrias-na-etapa/r1-2026-12-24-matheus-nascimento/prints/P03-homolog-grid-etapa-sem-colunas-novas.png`
   (a grid da REPUBLICA com 1 registro) e `P07-homolog-combo-etapa-final-parametros.png` (o combo que filtra certo,
   para contraste)
