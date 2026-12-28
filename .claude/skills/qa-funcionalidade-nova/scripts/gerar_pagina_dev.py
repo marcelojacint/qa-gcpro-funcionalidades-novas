@@ -321,10 +321,18 @@ def main():
              " num comentário novo do card. O Azure mostra o comentário mais novo em cima: cole da última parte"
              " para a primeira, e a parte 1 — com o @ e o checklist — fica no topo. No Azure, refaça o @"
              " escolhendo o dev na lista (colado como texto, ele não notifica).")
+    # Documento completo, para o servidor de artefatos ler o arquivo como HTML e não recusá-lo
+    # (CAND-003, promovida em 2026-12-28). A busca não leva nome de pessoa.
+    titulo = f"Correções do card {html.escape(card)} {html.escape(rodada)}"
+    busca = html.escape(f"correções do card {card} {rodada}, retorno de QA ao desenvolvimento, GCPro", quote=True)
     pagina = (
-        f"<title>Correções do card {html.escape(card)} {html.escape(rodada)}</title>\n"
+        "<!DOCTYPE html>\n"
+        '<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        f"<title>{titulo}</title>\n"
+        f'<meta name="claude:search" content="{busca}">\n'
         '<meta name="claude:viewport-fit-sides" content="cover">\n'
-        f"<style>{ESTILO}</style>\n"
+        f"<style>{ESTILO}</style>\n</head>\n<body>\n"
         '<div class="pagina">\n'
         '<div class="barra-azure" id="barra-azure">'
         f'<div class="partes" role="group" aria-label="Copiar para o Azure">{"".join(botoes)}</div>'
@@ -334,6 +342,7 @@ def main():
         f"<script>\nconst IDS = {json.dumps(ids)};\n"
         f"const ITENS = {json.dumps({n: [c for c, _ in checks[n]] for n in ordem})};\n"
         f"const PARTES = {total}, LIMITE_AZURE = {LIMITE_AZURE};\n{SCRIPT}</script>\n"
+        "</body>\n</html>\n"
     )
     saida = Path(args.saida)
     saida.write_text(pagina, encoding="utf-8")

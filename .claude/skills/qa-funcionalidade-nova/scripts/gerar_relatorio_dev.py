@@ -336,16 +336,46 @@ def main():
 
     retorno = retorno_qa_anterior(secoes.get("Checklist"), numeracao)
     if not itens and not pads:
-        # Card aprovado (C46): nada a ajustar, então nada de "Favor ajustar" nem de anexos-dev/.
-        saida = [f"@{args.dev} Card aprovado, não há nada a ajustar."] + card_aprovado(origem, retorno)
+        # Zero item encontrado e zero cenário pendente são estados diferentes: só o CONFORME é aprovação
+        # (CAND-017, promovida em 2026-12-28). O Resultado do cabeçalho manda.
+        bruto = origem.read_text(encoding="utf-8") if origem.is_file() else ""
+        bruto = re.sub(r"<!--.*?-->", "", bruto, flags=re.DOTALL)  # exemplos do modelo não são cenários
+        declarado = re.search(r"^\| Resultado \| (.+?) \|", bruto, re.MULTILINE)
+        resultado = declarado.group(1).strip() if declarado else ""
+        nao_verificados = re.findall(r"^\| (CEN-\d+) \|.*\| NÃO VERIFICADO \|", bruto, re.MULTILINE)
+        if resultado.startswith("NÃO CONFORME"):
+            sys.exit('O cabeçalho diz Resultado "NÃO CONFORME", mas não há nenhum item a ajustar no relatório. '
+                     "Os números e o Resultado não batem: corrija um dos dois antes de gerar o retorno ao dev.")
+        if resultado.startswith("INCONCLUSIVO"):
+            quantos = len(nao_verificados)
+            abertura = (f"@{args.dev} Nada a ajustar nos cenários verificados — **a rodada não fecha como "
+                        f"aprovada**: {quantos} cenário{'s' if quantos != 1 else ''} não p"
+                        f"{'uderam' if quantos != 1 else 'ôde'} ser verificado"
+                        f"{'s' if quantos != 1 else ''}.")
+            saida = [abertura]
+            if nao_verificados:
+                saida += ["", "Ficou sem verificar:", ""]
+                for ident in nao_verificados:
+                    motivo = re.search(r"^\| " + ident + r" \| (.+?) \|.*\| NÃO VERIFICADO \|", bruto, re.MULTILINE)
+                    coluna = motivo.group(1).strip() if motivo else ""
+                    saida.append(f"- {ident} — {coluna}")
+            saida += card_aprovado(origem, retorno)
+        else:
+            # Card aprovado (C46): nada a ajustar, então nada de "Favor ajustar" nem de anexos-dev/.
+            saida = [f"@{args.dev} Card aprovado, não há nada a ajustar."] + card_aprovado(origem, retorno)
         if not any(pasta.iterdir()):
             pasta.rmdir()
         destino = origem.with_name("relatorio-dev.md")
         destino.write_text("\n".join(saida).rstrip() + "\n", encoding="utf-8")
         print(f"Gerado: {destino}")
-        print("Card aprovado: nenhuma falha, divergência, confirmação pendente, observação, padronização nem item de "
-              "responsividade. Revise o relatorio-dev.md: diga em cada ☑ o que se viu (no lugar de \"corrigido.\") "
-              "e, na última frase, o que ficou fora do teste.")
+        if resultado.startswith("INCONCLUSIVO"):
+            print(f"Nenhum item a ajustar, mas o Resultado é INCONCLUSIVO ({len(nao_verificados)} cenário(s) não "
+                  "verificado(s)): o retorno NÃO diz \"card aprovado\". Revise o relatorio-dev.md e diga, em cada "
+                  "cenário da lista, o que faltaria para medi-lo.")
+        else:
+            print("Card aprovado: nenhuma falha, divergência, confirmação pendente, observação, padronização nem "
+                  "item de responsividade. Revise o relatorio-dev.md: diga em cada ☑ o que se viu (no lugar de "
+                  "\"corrigido.\") e, na última frase, o que ficou fora do teste.")
         return
     if retorno:
         saida += ["", retorno]

@@ -159,6 +159,19 @@ def main():
             if arquivo.resolve() not in referenciados:
                 avisos.append(f"Print não citado no relatório: prints/{arquivo.name}")
 
+    # Medição dentro de comentário <!-- -->: evidência num lugar que o conferidor não lê, e que um
+    # script de atualização em massa sobrescreve sem avisar (CAND-005, promovida em 2026-12-28).
+    bruto = caminho.read_text(encoding="utf-8")  # texto já vem sem os comentários
+    for comentario in re.findall(r"<!--.*?-->", bruto, re.DOTALL):
+        for linha in comentario.split("\n"):
+            celulas = [c.strip() for c in linha.split("|")]
+            if (len(celulas) > 3 and re.match(r"^CEN-\d+$", celulas[1]) and celulas[-2]
+                    and "(exemplo)" not in linha):
+                avisos.append(
+                    f'Medição dentro de um comentário <!-- -->: a linha "| {celulas[1]} | …" tem Status '
+                    f'"{celulas[-2]}" e não é lida pelo conferidor. Se for evidência de verdade, mova-a para a '
+                    f"tabela da seção; se for exemplo, troque o ID por CEN-NN.")
+
     # Blocos.
     definidos, ordens = {}, {}
     for prefixo, secao in SECAO.items():
