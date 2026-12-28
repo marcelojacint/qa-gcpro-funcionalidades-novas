@@ -43,11 +43,14 @@ Numere em sequência (`CAND-001`, `CAND-002`…) e não renumere: o número é c
 
 ## Candidatos ativos
 
-Última auditoria: nenhuma (repositório criado em 2026-12-10).
+Última auditoria: 2026-12-28 (Matheus Nascimento: promovidas CAND-001+009+016 fundidas, CAND-003, CAND-005,
+CAND-006, CAND-017 e a nova CAND-020; CAND-002 descartada por virar terreno; CAND-019 passou a CONFIRMADO com três
+cards. Critério de promoção revisto no mesmo dia. Ativos que seguem CANDIDATO: 004, 007, 008, 010, 011, 012, 013,
+014, 015, 018).
 
 ### CAND-001 — Modal aberta bloqueia a navegação e os prints da leva seguinte mostram a tela anterior, sem erro: fechar e confirmar o fechamento antes de sair da tela
 
-- **Estado:** CANDIDATO
+- **Estado:** PROMOVIDO em 2026-12-28 (fundida com a CAND-009 e a CAND-016 em `qa-funcionalidade-nova/references/navegador.md`, "Prove que a ação aconteceu antes de ler o resultado")
 - **Categoria:** NAVEGADOR
 - **Escopo:** `.claude/skills/qa-funcionalidade-nova/references/navegador.md`, "Tropeços conhecidos" — e o
   "Leitura honesta" do passo 3 da `qa-funcionalidade-nova`, que já manda provar que o instrumento mede.
@@ -65,7 +68,7 @@ Numere em sequência (`CAND-001`, `CAND-002`…) e não renumere: o número é c
 
 ### CAND-002 — A busca de código do MCP do Azure DevOps não responde no projeto GCPro: conferir critério de código navegando a árvore de arquivos
 
-- **Estado:** CANDIDATO
+- **Estado:** DESCARTADO em 2026-12-28 — virou terreno do GCPro em `aprendizados.md` (fato do ambiente, não regra de QA). Confirmado uma 3ª vez na manutenção de 28/12: a busca por `ParametrosUnidadeNegocioEsquadrias` voltou vazia e a árvore de arquivos resolveu
 - **Categoria:** EXECUÇÃO
 - **Escopo:** "Terreno do GCPro" em `evolucao/aprendizados.md` (`depende-de: azure-devops`); se confirmado, vira fato
   de terreno, não regra geral.
@@ -87,7 +90,7 @@ Numere em sequência (`CAND-001`, `CAND-002`…) e não renumere: o número é c
 
 ### CAND-003 — A página do `gerar_pagina_dev.py` sai sem `<!DOCTYPE html>` e sem a meta que o Artifact exige, e precisa ser remendada à mão antes de publicar
 
-- **Estado:** CANDIDATO
+- **Estado:** PROMOVIDO em 2026-12-28 (`scripts/gerar_pagina_dev.py` grava documento HTML completo, com `claude:search`)
 - **Categoria:** SCRIPT
 - **Escopo:** `.claude/skills/qa-funcionalidade-nova/scripts/gerar_pagina_dev.py` (montagem do HTML) — e a cópia
   equivalente no qa-gcpro, que tem o mesmo script.
@@ -121,7 +124,7 @@ Numere em sequência (`CAND-001`, `CAND-002`…) e não renumere: o número é c
 
 ### CAND-005 — A tabela de exemplo do modelo de relatório usa IDs reais (CEN-01, CEN-02, CEN-03) e atrai a medição para dentro do comentário
 
-- **Estado:** CANDIDATO
+- **Estado:** PROMOVIDO em 2026-12-28 (`assets/modelo-relatorio.md`, IDs de exemplo agora CEN-NN; `scripts/conferir_relatorio.py` avisa medição dentro de `<!-- -->`)
 - **Categoria:** MODELO
 - **Escopo:** `.claude/skills/qa-funcionalidade-nova/assets/modelo-relatorio.md`, seção "Cenários" (e as tabelas de
   exemplo das outras seções, que já usam "NN"); a cópia equivalente no qa-gcpro.
@@ -144,7 +147,7 @@ Numere em sequência (`CAND-001`, `CAND-002`…) e não renumere: o número é c
 
 ### CAND-006 — Aviso efêmero lido depois de sumir vira "a tela não avisa nada" no relatório: ler o `#toast-container` no instante do clique
 
-- **Estado:** CONFIRMADO
+- **Estado:** PROMOVIDO em 2026-12-28 (`qa-funcionalidade-nova/references/navegador.md`, "Evidência efêmera se captura no instante", ampliada para o campo assíncrono e a requisição de rede)
 - **Categoria:** NAVEGADOR
 - **Escopo:** `.claude/skills/qa-funcionalidade-nova/references/navegador.md`, seção de medir sem se enganar (e a
   cópia equivalente no qa-gcpro); "Leitura honesta" da `qa-funcionalidade-nova`, no item da ausência.
@@ -218,7 +221,7 @@ Numere em sequência (`CAND-001`, `CAND-002`…) e não renumere: o número é c
 
 ### CAND-009 — A sessão da legada cai no meio da leva e o print seguinte mostra a tela de login, sem erro: reconferir a sessão antes de cada leva e antes de salvar o print
 
-- **Estado:** CANDIDATO
+- **Estado:** PROMOVIDO em 2026-12-28 (fundida na CAND-001 — mesma regra do `navegador.md`)
 - **Categoria:** NAVEGADOR
 - **Escopo:** `.claude/skills/qa-funcionalidade-nova/references/navegador.md`, seções de login e de "Tropeços
   conhecidos"; vale para a legada, única com sessão curta.
@@ -367,7 +370,7 @@ Numere em sequência (`CAND-001`, `CAND-002`…) e não renumere: o número é c
 
 ### CAND-016 — Os botões da confirmação variam por tela e o `navegador.md` fixa "CANCELAR"/"OK": clicar no botão errado não confirma nada e o teste passa como se a ação tivesse sido feita
 
-- **Estado:** CANDIDATO
+- **Estado:** PROMOVIDO em 2026-12-28 (fundida na CAND-001 — mesma regra do `navegador.md`)
 - **Categoria:** NAVEGADOR
 - **Escopo:** `.claude/skills/qa-funcionalidade-nova/references/navegador.md`, "Tropeços conhecidos" e o trecho da
   confirmação (e a cópia equivalente no qa-gcpro).
@@ -387,7 +390,7 @@ Numere em sequência (`CAND-001`, `CAND-002`…) e não renumere: o número é c
 
 ### CAND-017 — O `gerar_relatorio_dev.py` escreve "Card aprovado, não há nada a ajustar" sempre que a contagem de itens é zero, mesmo com Resultado INCONCLUSIVO
 
-- **Estado:** CANDIDATO
+- **Estado:** PROMOVIDO em 2026-12-28 (`scripts/gerar_relatorio_dev.py` lê o Resultado do cabeçalho: INCONCLUSIVO não diz "aprovado", NÃO CONFORME sem item recusa gerar)
 - **Categoria:** ENTREGA
 - **Escopo:** `.claude/skills/qa-funcionalidade-nova/scripts/gerar_relatorio_dev.py` (e a cópia equivalente no
   qa-gcpro), o trecho que monta o texto quando não há FAL, CONF pendente, PAD, OBS nem item de responsividade.
@@ -432,10 +435,16 @@ Numere em sequência (`CAND-001`, `CAND-002`…) e não renumere: o número é c
 
 ### CAND-019 — A montagem dos cenários não levanta o terreno antes: o "ok" do dev sobre a base vira premissa, e a consulta sai antes da estrutura da tabela
 
-- **Estado:** CANDIDATO
+- **Estado:** CONFIRMADO
 - **Categoria:** MONTAGEM
 - **Escopo:** `.claude/skills/qa-funcionalidade-nova/references/montar-cenarios.md` e o passo 2 da SKILL.md.
 - **Ocorrências:**
+  - card 3041 r1, 2026-12-21, Matheus Nascimento — a massa que o dev indicou no comentário de entrega estava fora
+    do alcance do login do QA. O esperado foi escrito a partir do relato dele, e o cenário teve de ser remontado
+    com outra massa. *(somada na auditoria de 2026-12-28, lendo a coluna "Previsões erradas" das métricas)*
+  - card 2955 r1, 2026-12-22, Matheus Nascimento — supus que o CT-01 do card bastasse como roteiro; a tela exige
+    mais quatro campos na aba IPI/PIS/COFINS, que nenhum passo previa. O roteiro do card não é o terreno da tela.
+    *(somada na auditoria de 2026-12-28)*
   - card 3044 r1, 2026-12-27, Matheus Nascimento — duas previsões erradas com a mesma raiz. (a) O dev declarou o
     CT-20 "ok" no comentário de entrega; ao medir, as quatro grades da unidade (e-mail de NF-e, autorizados de
     XML) estavam **vazias**, e a série de nota fiscal exigia uma cadeia de três cadastros que a base não tinha.
@@ -450,3 +459,29 @@ Numere em sequência (`CAND-001`, `CAND-002`…) e não renumere: o número é c
   sem antes olhar esse estado na homolog, nem que seja abrindo a tela. Relato do dev sobre o que está na base é
   contexto, não evidência: a base dele não é a da homolog. Em consulta ao banco, a de **estrutura** vem sempre
   antes da de **dado** — nome de coluna suposto é a forma mais barata de gastar uma ida ao testador."
+
+### CAND-020 — Máscara suposta a partir do campo vizinho, do bloco ou do catálogo: a leitura erra e a restauração da base grava valor errado
+
+- **Estado:** PROMOVIDO em 2026-12-28 (`qa-funcionalidade-nova/references/navegador.md`, "A máscara é de cada
+  campo, e se mede nele"; e `assets/modelo-catalogo-funcionalidade.md`, "Regras confirmadas")
+- **Categoria:** NAVEGADOR
+- **Escopo:** `.claude/skills/qa-funcionalidade-nova/references/navegador.md`, "Tropeços conhecidos";
+  `assets/modelo-catalogo-funcionalidade.md`, seção "Regras confirmadas".
+- **Nasceu na auditoria** de 2026-12-28, da coluna "Previsões erradas" de `evolucao/metricas.md`: quatro rodadas em
+  três cards diferentes erraram a mesma premissa, sem que nenhuma virasse candidato na hora.
+- **Ocorrências:**
+  - card 3042 r1, 2026-12-21, Matheus Nascimento — supus máscara decimal em "peso" e "tamanho da barra"; são
+    campos livres, e a conversão que parecia errada estava certa. O CONF quase nasceu de uma premissa.
+  - card 3043 r1, 2026-12-23, Matheus Nascimento — supus que "22,5" ficasse "22,5" no campo de margem; a máscara de
+    percentual move a vírgula ("2250" fica "22,50"). Conferido depois numa tela nova já aceita: é padrão da casa.
+  - card 3043 r2, 2026-12-27, Matheus Nascimento — **pelo próprio catálogo da funcionalidade**, esperei que os três
+    campos de mm usassem a máscara de percentual; não usam. A r1 tinha medido certo e o texto do catálogo
+    generalizou a máscara da margem para os campos de medida. Catálogo errado é mais perigoso que a ausência dele,
+    porque o reteste confia nele.
+  - card 3044 r1, 2026-12-28, Matheus Nascimento — **risco à base materializado**: ao restaurar a "Folga padrão
+    (mm)" da REPUBLICA, digitei "500" esperando "5,00"; o campo gravou "500,00", e "777" virou "777,00". A base de
+    homologação ficou com valor errado até a conferência campo a campo. É o mesmo comportamento do 3043 r2, que não
+    tinha sido trazido para o catálogo desta tela.
+- **Contradições:** nenhuma. A regra "campo digitado tecla por tecla" (decisão do time) trata de **como** digitar;
+  esta trata de **o que o campo faz** com o que foi digitado.
+- **Mudança proposta:** aplicada — ver Estado.

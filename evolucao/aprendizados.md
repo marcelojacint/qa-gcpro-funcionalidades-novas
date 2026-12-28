@@ -35,7 +35,14 @@ Fatos do ambiente que valem para as funcionalidades novas e não estão em outro
 navegador (login, avisos, PDF, sessão que cai, relatório pesado) está em
 `.claude/skills/qa-funcionalidade-nova/references/navegador.md`, herdado do qa-gcpro — não repetir aqui.
 
-Nenhum fato próprio até agora.
+- **A busca de código do MCP do Azure DevOps não responde no projeto GCPro** (`search_code` devolve
+  `count: 0, infoCode: 15` para termo que existe no repositório). Para achar arquivo ou critério no código, navegue
+  a árvore com `repo_repository` + `repo_file` (`list_directory`, recursivo, e `get_content`). **O repositório
+  `GCPro` não tem branch `main`**: a branch vem do card ou do comentário do dev (ex.: `feat/3040-Esquadrias-Cadastro`),
+  e `list_directory` numa pasta grande estoura o limite — liste por subpasta. Os scripts de migração de banco ficam
+  em `scripts/Modelagem/`, com a data no nome; `Database/Tables/<área>/` guarda a definição espelho, que **não** é o
+  script aplicado. `depende-de: azure-devops` *(CAND-002, virada terreno em 2026-12-28: 2955 r1, 3041 r1 e a
+  manutenção de 28/12, Matheus Nascimento)*
 
 ## Débito de cobertura
 
@@ -50,6 +57,12 @@ quitar; a montagem dos cenários seguinte propõe absorvê-la se cair no escopo 
 | Persistência reaberta (reabrir e conferir campo a campo) | grava | 0 | 2026-12-28 (card 3044 r1, medida — CEN-15 e CEN-30: os 11 valores relidos campo a campo depois de recarregar e buscar de novo, e de novo depois do ciclo tirar/devolver o segmento; na reabertura da rodada, também conferidos **no banco**, linha a linha, pelo testador) |
 | Impressão lida em todas as páginas | gera PDF | 0 | — |
 | Responsividade (1366, tablet, celular) | tem tela nova ou mudada | 0 | 2026-12-27 (card 3044 r1, medida — 10/10, com 360 px a mais porque o card o exige por escrito) |
-| Celular físico (não emulado) | tem tela que o usuário usa no celular | 6 | 2026-12-27 (card 3044 r1, só emulado — **sexta** rodada seguida) |
 | Integração externa real (SEFAZ de homologação, sandbox) | envia algo para fora | 2 | 2026-12-23 (card 2674 r1, não medida — CEN-72, NF-e com o CFOP da configuração de reforma) |
 | Volume (lista longa, documento com várias páginas, arquivo grande) | lista, imprime ou importa | 0 | — |
+
+**Saiu da tabela: celular físico (não emulado)** *(manutenção de 2026-12-28, Matheus Nascimento)*. Chegou a 6
+rodadas sem medir, de 3041 r1 a 3044 r1. Em todas elas o modo dispositivo do navegador (F12 → Ctrl+Shift+M, com a
+largura conferida pelo `innerWidth` e `devicePixelRatio` 1) mediu a responsividade sem deixar passar nada, e os
+achados que surgiram apareceram no emulado. Uma dimensão que ninguém mede há 6 rodadas é um alarme que ninguém
+atende: o emulado passa a ser o padrão aceito aqui, e o aparelho real entra só se um achado específico pedir (um
+gesto, o teclado do sistema por cima do campo, a barra do navegador comendo altura).
