@@ -158,15 +158,49 @@ Vistos em sete cards (C08, promovida em 2026-10-28). Antes de concluir que a tel
 destes:
 
 - **Avisos e confirmações, por lado.** Homolog: aviso `gcproToast` — leia `[data-mensagem]` (o tipo vem em
-  `data-tipo`); confirmação `UIkit.modal.confirm` (`.uk-modal.uk-open`, botões "CANCELAR"/"OK"). Legado: aviso
-  `toastr` (`.toast`); confirmação `$.confirm` (`.jconfirm`, "SIM"/"NÃO"). O aviso aparece aos poucos: espere ~1 s
-  depois de visível antes do print; se sumir antes (navegador minimizado), monte um `MutationObserver` antes da
-  ação ou leia o texto no corpo da resposta (`browser_network_request`).
+  `data-tipo`); confirmação `UIkit.modal.confirm` (`.uk-modal.uk-open`). Legado: aviso `toastr` (`.toast`);
+  confirmação `$.confirm` (`.jconfirm`, "SIM"/"NÃO"). O aviso aparece aos poucos: espere ~1 s depois de visível
+  antes do print.
+- **Evidência efêmera se captura no instante, nunca depois.** Três coisas somem antes de você olhar: o aviso da
+  tela (`#toast-container`), o campo preenchido por carregamento assíncrono e a requisição no painel de rede, que
+  não sobrevive a um recarregamento da página. Instale o observador **antes** do clique — `MutationObserver` no
+  `document.body` para o aviso, `browser_network_requests` lido antes de recarregar — e leia o resultado dentro de
+  1 a 2 segundos. "A tela não avisa nada" só se escreve com o observador instalado e nada capturado; sem ele, o
+  que você tem é "não vi", que não é resultado. *(CAND-006, promovida em 2026-12-28: 2955 r1, 3045 r1 e 3044 r1,
+  Matheus Nascimento)*
+- **Prove que a ação aconteceu antes de ler o resultado.** O print mais perigoso é o que parece legítimo. Modal
+  aberta trava a navegação **sem dar erro**, e a página fica na tela de trás; a sessão caída devolve a tela de
+  login no lugar da tela pedida; e o clique num botão de confirmação cujo rótulo você supôs ("OK" onde a tela diz
+  "EXCLUIR") não confirma nada, deixando a tela inalterada com cara de trava funcionando. Depois de qualquer ação
+  que muda a tela — navegar, confirmar, salvar —, confirme o novo estado antes de ler: o **título da tela** no
+  próprio print, a **sessão viva**, o **diálogo fechado**. A confirmação da homolog tem dois botões e o rótulo do
+  que confirma **muda por tela** ("OK", "EXCLUIR", "CONFIRMAR", "SIM"): leia os botões do diálogo aberto e clique
+  no que **não** é o de cancelar. *(CAND-001 + CAND-009 + CAND-016, fundidas e promovidas em 2026-12-28 por
+  integridade da evidência: 3041 r1, 2674 r1 e 3045 r2, Matheus Nascimento)*
+- **A máscara é de cada campo, e se mede nele.** Na mesma tela convivem campos com máscara da direita para a
+  esquerda (percentual: "7777" vira "77,77") e campos sem máscara nenhuma (milímetro: "500" vira "500,00", não
+  "5,00"). Nunca generalize do campo vizinho, do bloco, nem do catálogo: digite no próprio campo e leia o que
+  ficou. No catálogo, registre a máscara **campo a campo**, nunca por bloco — catálogo errado é pior que catálogo
+  ausente, porque o reteste confia nele. O risco não é só de leitura: restaurar a base com a máscara suposta grava
+  valor errado numa base compartilhada. *(CAND-020, promovida em 2026-12-28 por risco à base: 3042 r1, 3043 r1,
+  3043 r2 e 3044 r1, Matheus Nascimento)*
 - **Sessão da legado que cai.** Antes de cada lote na legado, veja se a página voltou para o login (campo de senha
   visível) e logue de novo. Depois de dias parada, as duas sessões costumam ter caído: abra a raiz e logue.
 - **Link do menu que não abre a tela.** No primeiro clique depois do login, ou com o item marcado `active`: espere a
   tela pelo elemento dela (ex.: o botão "Imprimir") e, se não vier, clique de novo (`jQuery('#link…').trigger('click')`
   ou tire o `active` do item). Se travar de vez (carregamento sem fim), limpe os cookies do Playwright e logue.
+- **Homolog lenta ou recém-publicada: espere o elemento, nunca um tempo fixo.** No dia em que o dev publica, o
+  evento "load" pode não chegar com a tela já pronta. Abra e recarregue com `waitUntil: 'domcontentloaded'` e
+  espere o elemento da tela. Depois do "BUSCAR", do "Editar" ou da troca de aba, espere o campo que vai ler (ex.:
+  `#esq-margem-aluminio` na aba "ESQUADRIAS"): com a tela lenta, a espera fixa acaba antes e o clique cai em outro
+  lugar. Clique na aba fora do menu lateral, que tem itens com o mesmo nome ("Financeiro"), e confira que ela ficou
+  ativa antes de ler. Se o `goto` estourar o tempo, confira com uma requisição simples se a homolog voltou, e só
+  então repita o passo. *(C111 do qa-gcpro, trazida em 2026-12-28: 254 r4, marcelojacint; 201 r5, VictorMsL)*
+- **Lista com pesquisa dentro de modal: feche com um clique, nunca com Escape.** Na homolog, o Escape fecha o
+  **modal inteiro** (UIkit), não só a lista (select2). O valor lido e o print saem com o modal fechado, e o passo
+  seguinte fica sem os botões dele. Feche a lista com um clique num rótulo ou no título do próprio modal, e
+  confirme que o modal continua aberto (`.uk-modal.uk-open` visível) antes de ler o valor ou tirar o print.
+  *(C112 do qa-gcpro, trazida em 2026-12-28: 203 r3, 230 r6, 237 r2 e 201 r5, VictorMsL)*
 - **Calendário por cima do botão.** Depois de preencher uma data, o calendário pode ficar aberto sobre o botão da
   ação: feche-o (`blur` e `jQuery('.hasDatepicker').datepicker('hide')`) antes de clicar, ou o clique vai para ele.
 - **Caixa de marcar da legado (iCheck) e busca por "Código" da homolog.** Na legado, o `check()` e o clique no próprio campo

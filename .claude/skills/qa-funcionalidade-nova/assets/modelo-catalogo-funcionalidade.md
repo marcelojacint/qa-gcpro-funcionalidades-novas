@@ -19,7 +19,12 @@ tela que foram para a paridade, no qa-gcpro. Não é oráculo: aqui nada se comp
 ## Regras confirmadas
 
 <!-- Uma linha por regra, com o texto literal das mensagens: "Sem vendedor, o 'SALVAR' barra com 'Informe o
-vendedor.'" -->
+vendedor.'"
+
+Máscara de campo se registra **campo a campo**, nunca por bloco ou por tela: na mesma tela convivem campos com
+máscara da direita para a esquerda e campos sem máscara nenhuma. Generalizar aqui faz o reteste seguinte errar
+confiando no catálogo, e restaurar a base com a máscara errada grava valor errado. Diga o que foi digitado e o
+que ficou: '"7777" fica "77,77"' · '"500" fica "500,00"'. (CAND-020, promovida em 2026-12-28.) -->
 
 ## Parâmetros que mudam o comportamento
 
