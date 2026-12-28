@@ -1,0 +1,9 @@
+{"titulo": "Achado 19 — salvar a unidade com Segmento em \"Selecione\" devolve HTTP 500 e a tela nao avisa nada",
+ "paineis": [
+  {"titulo": "1. Administracao > Cadastros > Unidade de Negocio > Editar",
+   "texto": "Segmento posto em \"Selecione\" (a opcao de valor vazio que o proprio combo oferece) e \"SALVAR\".",
+   "tipo": "problema",
+   "print": "prints/P09-homolog-cen29-segmento-selecione.png",
+   "recorte": [490, 550, 1690, 830],
+   "contornos": [[509, 560, 1670, 610], [1560, 780, 1680, 812]],
+   "zoom": 1.4}]}

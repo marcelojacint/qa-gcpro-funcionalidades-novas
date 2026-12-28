@@ -384,3 +384,69 @@ Numere em sequência (`CAND-001`, `CAND-002`…) e não renumere: o número é c
   botões do diálogo aberto, clique no que **não** é o de cancelar e **confirme que o diálogo fechou** antes de ler
   o resultado. Diálogo ainda aberto depois do clique significa que nada foi confirmado — e a tela inalterada não
   prova trava nenhuma."
+
+### CAND-017 — O `gerar_relatorio_dev.py` escreve "Card aprovado, não há nada a ajustar" sempre que a contagem de itens é zero, mesmo com Resultado INCONCLUSIVO
+
+- **Estado:** CANDIDATO
+- **Categoria:** ENTREGA
+- **Escopo:** `.claude/skills/qa-funcionalidade-nova/scripts/gerar_relatorio_dev.py` (e a cópia equivalente no
+  qa-gcpro), o trecho que monta o texto quando não há FAL, CONF pendente, PAD, OBS nem item de responsividade.
+- **Ocorrências:**
+  - card 3044 r1, 2026-12-27, Matheus Nascimento — a rodada fechou **INCONCLUSIVO** com 8 de 44 cenários não
+    verificados, e o script gerou um `relatorio-dev.md` de duas linhas: "Card aprovado, não há nada a ajustar. Os
+    cenários do card e a responsividade não apontaram mais nada." O relatório teve de ser reescrito à mão. O risco
+    não é o retrabalho: é o dev ler "aprovado" num card cuja persistência em banco, isolamento entre unidades e
+    idempotência do script ninguém tinha medido. Zero item encontrado e zero cenário pendente são estados
+    diferentes, e o script trata os dois igual.
+- **Contradições:** nenhuma. O aviso que o script imprime no terminal ("Revise o relatorio-dev.md… e, na última
+  frase, o que ficou fora do teste") reconhece o problema, mas o arquivo gravado já afirma o contrário, e é o
+  arquivo que vira comentário do card.
+- **Mudança proposta:** o script lê o Resultado declarado no cabeçalho. Com `CONFORME`, mantém o texto de
+  aprovação. Com `INCONCLUSIVO`, abre com "Nada a ajustar nos cenários verificados — **a rodada não fecha como
+  aprovada**: N de M cenários não puderam ser verificados", seguido da lista dos NÃO VERIFICADO com o motivo que
+  está na coluna Homolog. Com `NÃO CONFORME` e zero item, recusar-se a gravar e dizer que os números e o Resultado
+  não batem.
+
+### CAND-018 — "NÃO VERIFICADO" declarado sem esgotar o instrumento: o combo de uma tela e o seletor de sessão mostram rótulos diferentes para as mesmas unidades, e a leitura apressada condena um cenário testável
+
+- **Estado:** CANDIDATO
+- **Categoria:** NAVEGADOR
+- **Escopo:** `.claude/skills/qa-funcionalidade-nova/SKILL.md`, "Leitura honesta", o parágrafo do NÃO VERIFICADO;
+  e `references/navegador.md`, "Tropeços conhecidos".
+- **Ocorrências:**
+  - card 3044 r1, 2026-12-27, Matheus Nascimento — o CT-21 (os valores de uma unidade não vazam para outra) foi
+    declarado impossível de medir, "porque nenhum login alcança duas unidades". Era falso. O seletor de unidade da
+    barra lateral mostra as **siglas** (LOJA, FÁBRICA, BIJU) e o combo da própria tela mostra as **razões sociais**
+    (L A MASO ME, METALVALE, FERNANDA AOUDE): as duas listas foram lidas como conjuntos diferentes de unidades. O
+    `admin1` sempre bastou. Pior: o cenário nem precisava de duas unidades do segmento — precisava de uma dentro e
+    uma fora, que o `admin1` tinha desde o começo. Três cenários (CEN-27, CEN-28, CEN-29) ficaram NÃO VERIFICADO
+    por isso, a rodada fechou INCONCLUSIVO e só foi reaberta porque o testador perguntou "mas você precisa de duas
+    unidades com Esquadrias, é isso?".
+- **Contradições:** nenhuma. A regra "antes de um 'vazio' ou 'zero' virar falha, prove que o instrumento mede" já
+  existe para a **falha**; falta a simétrica para o **NÃO VERIFICADO**, que hoje sai sem prova nenhuma.
+- **Mudança proposta:** em "Leitura honesta", acrescentar: "`NÃO VERIFICADO` por falta de massa ou de acesso exige
+  a mesma prova que uma falha: diga **qual lista você leu e onde**, e confira que a coisa que falta não está ali
+  com outro rótulo. Dois lugares do GCPro nomeiam a mesma entidade de jeitos diferentes — o seletor de sessão usa
+  a sigla ou o nome fantasia, o combo da tela usa a razão social. Antes de condenar o cenário, releia o enunciado:
+  o que ele pede costuma ser menos do que você supôs."
+
+### CAND-019 — A montagem dos cenários não levanta o terreno antes: o "ok" do dev sobre a base vira premissa, e a consulta sai antes da estrutura da tabela
+
+- **Estado:** CANDIDATO
+- **Categoria:** MONTAGEM
+- **Escopo:** `.claude/skills/qa-funcionalidade-nova/references/montar-cenarios.md` e o passo 2 da SKILL.md.
+- **Ocorrências:**
+  - card 3044 r1, 2026-12-27, Matheus Nascimento — duas previsões erradas com a mesma raiz. (a) O dev declarou o
+    CT-20 "ok" no comentário de entrega; ao medir, as quatro grades da unidade (e-mail de NF-e, autorizados de
+    XML) estavam **vazias**, e a série de nota fiscal exigia uma cadeia de três cadastros que a base não tinha.
+    O "ok" do dev descrevia a base **dele**, não a da homolog, e isso não foi conferido antes de escrever o
+    esperado. (b) As consultas do passo a passo M8 foram escritas com `WHERE IdUnidadeNegocio = 149` numa tabela
+    cuja chave é `IdParametroUnidadeNegocio` — a consulta de estrutura (`INFORMATION_SCHEMA.COLUMNS`) existia no
+    mesmo arquivo, mas **depois** das consultas de dado. Custou uma segunda ida ao testador no meio da rodada.
+- **Contradições:** nenhuma. Vizinho do CAND-012 e do CAND-015, que tratam de criar e de registrar massa; aqui o
+  ponto é **olhar** o terreno antes de escrever o esperado que depende dele.
+- **Mudança proposta:** no `montar-cenarios.md`, acrescentar um passo antes de escrever os esperados: "Cenário cujo
+  esperado depende do estado da base (grade que já tem linha, registro que já existe, cadastro de apoio) não sai
+  sem antes olhar esse estado na homolog, nem que seja abrindo a tela. Relato do dev sobre o que está na base é
+  contexto, não evidência: a base dele não é a da homolog. Em consulta ao banco, a de **estrutura** vem sempre
+  antes da de **dado** — nome de coluna suposto é a forma mais barata de gastar uma ida ao testador."

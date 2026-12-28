@@ -14,8 +14,11 @@ fontes. Seção sem fato fica vazia.
   "Sigla" / "CPF" / "Data de Nascimento" (card 3041 r1, 2026-12-21, Matheus Nascimento).
 - A tela abre pelo menu lateral; como há "Cadastros" em Administração e em Estoque, o caminho confiável é a caixa
   "Pesquisar menu…" (card 3041 r1, 2026-12-21, Matheus Nascimento).
-- A regra de segmento em si é de back-end e **ainda não tem tela que a consuma**: nenhuma aba "Esquadrias" aparece
-  em Matéria-Prima, Linha, Etapa ou Parâmetros - Unidade de Negócio (card 3041 r1, 2026-12-21, Matheus Nascimento).
+- A regra de segmento é de back-end e, **quando o 3041 foi validado, nenhuma tela a consumia**: não havia aba
+  "Esquadrias" em Matéria-Prima, Linha, Etapa nem Parâmetros - Unidade de Negócio (card 3041 r1, 2026-12-21,
+  Matheus Nascimento). **Isso mudou:** as quatro telas já têm a aba, cada uma entregue no seu card — Matéria-Prima
+  (3042), Linha (3043), Etapa (3045) e Parâmetros - Unidade de Negócio (3044 r1, 2026-12-27, Matheus Nascimento).
+  Em todas, a aba aparece só no segmento ESQUADRIAS e a troca de segmento vale sem relogar.
 
 ## Correlação com a legado
 
@@ -71,9 +74,10 @@ fontes. Seção sem fato fica vazia.
 
 ## Ainda não visto
 
-- O comportamento de uma unidade **dentro do segmento Esquadrias** nas telas de Matéria-Prima, Linha, Etapa e
-  Parâmetros: a única unidade marcável não tem menu liberado (fez falta: card 3041 r1). Hoje não muda nada, porque
-  nenhum controller consome a regra; passa a importar no card que entregar a aba.
+- ~~O comportamento de uma unidade **dentro do segmento Esquadrias** nas telas de Matéria-Prima, Linha, Etapa e
+  Parâmetros~~ — **visto**: a REPUBLICA INDUSTRIA DE ESQUADRIAS (id 149), pelo login `admin44`, serviu às quatro
+  telas (cards 3042, 3043, 3044 e 3045). A "MN VARIEDADES", que o 3041 usou, continua sem menu liberado e o combo
+  dos Parâmetros não a oferece (card 3044 r1, 2026-12-27, Matheus Nascimento).
 - A **idempotência do script** `20261221_SegmentoEsquadrias.sql` rodado duas vezes: depende de acesso ao banco
   (fez falta: card 3041 r1). Por leitura, ele tem guarda de nome/id e só insere se o id 7 não existir.
 - Regressão do segmento **"VEÍCULOS"** na tela de legenda de produto de terceiro: não há unidade nesse segmento na

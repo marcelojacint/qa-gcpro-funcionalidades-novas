@@ -1,0 +1,13 @@
+{"titulo": "Achado 18 — nome da unidade cortado na lista do filtro, no celular",
+ "paineis": [
+  {"titulo": "1. Celular 390x844 — tela de filtro",
+   "texto": "A lista mostra \"REPUBLICA INDUSTRIA DE ESQUADRIAS DE ALU...\": o nome nao cabe nos 290 px do campo.",
+   "tipo": "problema",
+   "print": "prints/R11-homolog-tela-inicial-390.png",
+   "recorte": [14, 225, 376, 420],
+   "contornos": [[33, 314, 357, 342]],
+   "zoom": 2},
+  {"titulo": "2. O mesmo campo em 1366x768",
+   "texto": "Na tela grande o nome aparece inteiro. O filtro nao e da aba Esquadrias: ja existia antes desta entrega.",
+   "tipo": "modelo",
+   "print": "prints/R10-homolog-tela-inicial-1366.png"}]}
