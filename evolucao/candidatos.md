@@ -155,6 +155,11 @@ Numere em sequência (`CAND-001`, `CAND-002`…) e não renumere: o número é c
     campo "CST IPI" é obrigatório." e os outros três). A afirmação errada chegou ao relatório e só não foi ao
     comentário do card porque o testador pediu para aprofundar o achado. Remediado lendo a 300 ms, 1 s, 1,7 s e
     2,4 s do clique (print P12).
+  - card 3045 r2, 2026-12-27, Matheus Nascimento — o mesmo erro do outro lado: o **print** do aviso saiu vazio.
+    Tirei-o com `waitForSelector` mais uma espera fixa de 800 ms, e o toast já tinha sumido. Só esperando a
+    condição (`waitForFunction`) e fotografando **sem** espera adicional a mensagem apareceu. Custou refazer o
+    teste e quase deixou a prova da correção da r1 FAL-01 sem evidência. A regra proposta precisa valer também
+    para o print, não só para a leitura.
 - **Contradições:** nenhuma — a regra da ausência ("antes de dizer que algo não existe, espere carregar, procure
   rolagem") trata do contrário: do elemento que ainda vai aparecer, não do que já sumiu.
 - **Mudança proposta:** no `navegador.md`, "Mensagem que some sozinha (toastr, alerta de topo) se mede **no instante
@@ -336,3 +341,46 @@ Numere em sequência (`CAND-001`, `CAND-002`…) e não renumere: o número é c
   valor nas duas e dispare o salvamento junto. Esperado: um grava e o outro recebe a mensagem de duplicidade da
   própria tela, com um registro só na lista. Se as duas gravarem, a validação está só no navegador. Vale sempre
   que o T13 tiver apontado algo, porque a correção do T13 costuma ser de tela."
+
+### CAND-015 — A massa que o passo a passo criou em outra tela não sobrevive ao reteste, e a skill não manda registrá-la no catálogo: anotar no catálogo a massa que a rodada seguinte vai precisar
+
+- **Estado:** CANDIDATO
+- **Categoria:** ENTREGA
+- **Escopo:** `.claude/skills/qa-funcionalidade-nova/SKILL.md`, encerramento passo 6 (catálogo da funcionalidade) e
+  o passo do passo a passo; `assets/modelo-catalogo-funcionalidade.md`, seção "Massa útil".
+- **Ocorrências:**
+  - card 3045 r2, 2026-12-27, Matheus Nascimento — a "QA REFERENCIA 3045" que o testador criou na r1, pelo passo a
+    passo M5, não estava mais na base no reteste (busca com "Todos" nos dois filtros: "Nenhum registro
+    encontrado"). Sem ela, o CEN-33, o CEN-49 e o CEN-50 não tinham como ser medidos, e os três voltaram para o
+    passo a passo. Para seguir foi preciso criar do zero uma categoria (o campo "Categoria" da referência é
+    obrigatório e a base não tinha nenhuma), a referência, a ficha técnica e o vínculo da etapa — boa parte da
+    rodada. O catálogo da funcionalidade citava a referência da r1 como massa, mas sem dizer que ela some nem
+    como refazê-la.
+- **Contradições:** nenhuma. O CAND-012 é vizinho mas trata de outra coisa: lá, criar o registro só do teste para
+  a trava não medir a massa de outro uso; aqui, **registrar** a massa criada para que a rodada seguinte a
+  encontre ou saiba refazê-la.
+- **Mudança proposta:** no encerramento, item 6, acrescentar: "Massa criada em **outra** tela para destravar um
+  cenário (referência, pedido, nota, catálogo) vai para a 'Massa útil' do catálogo com o id, a tela, como foi
+  criada e os campos obrigatórios que ela exigiu — e com a decisão de mantê-la ou não na base. Massa que o passo a
+  passo pediu ao testador conta igual: ela não é do agente e some sem aviso." E, no modelo de catálogo, deixar a
+  "Massa útil" com as colunas id · tela · como refazer · fica na base?
+
+### CAND-016 — Os botões da confirmação variam por tela e o `navegador.md` fixa "CANCELAR"/"OK": clicar no botão errado não confirma nada e o teste passa como se a ação tivesse sido feita
+
+- **Estado:** CANDIDATO
+- **Categoria:** NAVEGADOR
+- **Escopo:** `.claude/skills/qa-funcionalidade-nova/references/navegador.md`, "Tropeços conhecidos" e o trecho da
+  confirmação (e a cópia equivalente no qa-gcpro).
+- **Ocorrências:**
+  - card 3045 r2, 2026-12-27, Matheus Nascimento — o `navegador.md` diz que a confirmação da homolog tem
+    "CANCELAR"/"OK". A confirmação de exclusão de PCP > Produção > Etapa tem **"CANCELAR"/"EXCLUIR"**. O clique
+    procurando "OK" não achou botão nenhum, a confirmação ficou aberta e nada foi confirmado — o teste da trava de
+    exclusão precisou ser refeito. O risco é maior que o custo: um clique que não confirma, seguido da leitura "a
+    etapa continua na grid", é indistinguível de uma trava funcionando. Nesta rodada havia três travas a medir e o
+    resultado passaria por bom.
+- **Contradições:** nenhuma.
+- **Mudança proposta:** no `navegador.md`, trocar o texto fixo por: "A confirmação tem **dois** botões, e o rótulo
+  do que confirma **muda por tela** ('OK', 'EXCLUIR', 'CONFIRMAR', 'SIM'). Nunca procure um rótulo fixo: leia os
+  botões do diálogo aberto, clique no que **não** é o de cancelar e **confirme que o diálogo fechou** antes de ler
+  o resultado. Diálogo ainda aberto depois do clique significa que nada foi confirmado — e a tela inalterada não
+  prova trava nenhuma."

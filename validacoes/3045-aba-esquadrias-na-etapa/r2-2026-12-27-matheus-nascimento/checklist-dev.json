@@ -1,0 +1,6 @@
+{
+  "01": [
+    ["c01a", "\"Salvar\" da aba Esquadrias: conferir no log do servidor o POST /PCP/Etapa/Atualizar da faixa 09:49-10:22 de 24/12 e dizer o que ele mostra"],
+    ["c01b", "\"Salvar\": limite de espera — passado ele, o botão volta a funcionar e sai uma mensagem, em vez de ficar travado sem resposta"]
+  ]
+}

@@ -75,6 +75,33 @@ fontes. Seção sem fato fica vazia.
   desabilitado e sem mensagem, embora os valores tivessem sido gravados; não se reproduziu (FAL-02 do card 3045
   r1, registrada para o dev revisar).
 
+- **Aviso da soma ao salvar**, corrigido na r2: salvar uma etapa com a soma do grupo diferente de 100% devolve,
+  junto do toast de sucesso, "A soma dos pesos está em NN%. O painel só mostra o percentual certo com a soma em
+  100%." Sai também quando a etapa salva fica **sem peso** — o gatilho é a soma do grupo, não o peso da própria
+  etapa. Com a soma em exatamente 100%, com peso ou sem peso, **não** sai (card 3045 r2, 2026-12-27, medido nas
+  quatro condições).
+- **Fora do segmento o aviso não vaza:** salvar uma etapa com a unidade em outro segmento, com a soma do grupo em
+  96%, devolve só "A etapa foi editada com sucesso." (card 3045 r2, 2026-12-27).
+- **A aba acompanha o segmento na mesma sessão:** tirado o segmento, a reabertura de "Editar" já vem sem a barra
+  de abas e sem nenhum elemento `esq-` no HTML; devolvido, a barra "DADOS | ESQUADRIAS" volta na reabertura
+  seguinte — sem relogar e sem F5 (card 3045 r2, 2026-12-27).
+- **Travas de exclusão da etapa**, com os textos literais (a concordância é do produto, não erro de transcrição):
+  "Existe uma referência vinculado à esta etapa, verifique." e "Existe um complemento vinculado à esta etapa,
+  verifique." A confirmação que vem antes é "Deseja realmente excluir esta etapa?", com os botões **"CANCELAR"** e
+  **"EXCLUIR"** — não "OK" (card 3045 r1 e r2).
+- **A trava por passo de execução não é alcançável pela tela:** o combo de etapa do passo (`pe-etapa`, em
+  Referência → "Ficha Técnica" → "Passos de execução") só oferece as etapas já vinculadas à referência pela aba
+  "Etapas", de modo que toda etapa com passo tem também referência e a trava da referência dispara primeiro
+  (card 3045 r2, 2026-12-27).
+- **Vincular uma etapa pela aba "Etapas" da referência cria sozinho um passo de execução** com essa etapa, ordem 1
+  (card 3045 r2, 2026-12-27).
+- **A grid de Etapa filtra pelo grupo econômico; os combos de etapa de outras telas, não.** Vista do grupo
+  MN VARIEDADES, a grid traz 147 etapas e nenhuma "QA ETAPA 3045"; os combos de Relatório de Ficha Técnica,
+  Produto de Terceiro e da aba "Etapas" da Referência trazem 175 ou 176, com as etapas de toda a base e quatro
+  "CORTE" — é o AC-01, não é deste card (card 3045 r2, 2026-12-27).
+- Funções da tela, úteis ao próximo reteste: `abrirEditar(<id>)`, `excluir(<id>)` nas ações da linha, e o
+  "BUSCAR" sem filtro traz o grupo inteiro.
+
 ## Parâmetros que mudam o comportamento
 
 - O **segmento da unidade de negócio** (Administração > Cadastros > Unidade de Negócio → "Editar" → aba "DADOS" →
@@ -87,6 +114,10 @@ fontes. Seção sem fato fica vazia.
   (card 3045 r1, 2026-12-24, Matheus Nascimento) — virou a FAL-01.
 - O salvamento que ficou sem resposta, mesmo sem reprodução, **vai como falha para o dev revisar** (card 3045 r1,
   2026-12-24, Matheus Nascimento) — virou a FAL-02.
+- A r1 FAL-02 **persiste na r2, sem reprodução** (card 3045 r2, 2026-12-27, Matheus Nascimento): o dev não mexeu no
+  código e a publicação da homolog que ele aponta (10:20–10:31 de 24/12) não bate com a janela do travamento, que
+  os prints da r1 põem entre 09:49:30 e 10:22:50, perto do começo dessa faixa.
+- Os testes que gravam foram liberados de uma vez, pela tabela inteira (card 3045 r2, 2026-12-27).
 
 ## Massa útil
 
@@ -97,8 +128,18 @@ fontes. Seção sem fato fica vazia.
   3043"), **QA ETAPA 3045 B** (ordem 3, sem peso, marcada; vinculada ao complemento "RETOQUE") e
   **QA ETAPA 3045 C** (sem ordem nem peso, desmarcada).
 - Banho **QA BANHO 3043** e complemento **RETOQUE** servem para exercer as travas de exclusão.
-- Referência **QA REFERENCIA 3045**, criada pelo testador na rodada, serve ao combo da aba "Etapas" e à trava de
-  exclusão por referência.
+- Referência **QA REFERENCIA 3045 R2** (id 46291), criada na r2 e **mantida na base de propósito**: ela serve ao
+  combo da aba "Etapas", à trava de exclusão por referência e aos passos de execução. Está vinculada à
+  **QA ETAPA 3045 C** e tem a ficha técnica id 60068 (sem cor, sem complemento), com um passo de execução. A
+  "QA REFERENCIA 3045" da r1 tinha sido apagada e precisou ser refeita na r2, o que custou boa parte da rodada —
+  por isso esta fica.
+- Categoria **QA CATEGORIA 3045** (catálogo QA CATALOGO 3043), também mantida: o campo "Categoria" da referência é
+  obrigatório e a base não tinha nenhuma.
+- **Antes de excluir a QA ETAPA 3045 C**, desvincule-a da referência 46291, senão a trava barra.
+- O grupo econômico da REPUBLICA tem **uma unidade só** ("Total: 1 registro(s)" em Administração > Unidade de
+  Negócio com o `admin44`). O `admin1` / `ADM_PROD_1` fica em outro grupo, **MN VARIEDADES** (BIJU, FÁBRICA,
+  LOJA), nenhuma com o segmento ESQUADRIAS — por isso não há como comparar a mesma etapa em duas unidades do
+  mesmo grupo.
 
 ## Ainda não visto
 
@@ -106,6 +147,9 @@ fontes. Seção sem fato fica vazia.
   própria **`Producao_EtapaEsquadrias`**, 1 para 1 com a etapa, pelo script
   `20261223_EtapaAcompanhamentoEsquadrias.sql` — aplicado em homologação e **ainda não em produção**. A conferência
   das colunas anuláveis, do trigger e da idempotência precisa ser refeita contra essa tabela (fez falta: card 3045
-  r1).
+  r1 e r2 — na homolog quem roda consulta é o testador).
+- A **mesma etapa vista de duas unidades do mesmo grupo econômico**: não há massa para isso (ver "Massa útil").
+  Medir exigiria criar uma segunda unidade com o segmento ESQUADRIAS (fez falta: card 3045 r1 e r2).
+- O **celular físico**: só a emulação foi medida (fez falta: card 3045 r1 e r2).
 - O **painel de andamento da gerência** em si, que consome ordem, peso e a marcação: não há tela dele nesta
   entrega, então o efeito dos três campos ainda não foi visto (fez falta: card 3045 r1).

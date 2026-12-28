@@ -28,7 +28,7 @@ Numere `AC-01`, `AC-02`… em sequência; não renumere nem apague (o resolvido 
 
 | AC | Área | Defeito | Situação |
 |---|---|---|---|
-| AC-01 | PCP / Comercial / Estoque — combos de etapa | Relatório de Ficha Técnica e Produto de Terceiro listam as etapas de toda a base, sem filtrar o grupo econômico | ABERTO |
+| AC-01 | PCP / Comercial / Estoque — combos de etapa | Relatório de Ficha Técnica, Produto de Terceiro e a aba "Etapas" da Referência listam as etapas de toda a base, sem filtrar o grupo econômico | ABERTO |
 
 ## Entradas
 
@@ -37,7 +37,8 @@ Numere `AC-01`, `AC-02`… em sequência; não renumere nem apague (o resolvido 
 - **Situação:** ABERTO
 - **Onde:** Comercial > Desenv. de Produtos > Relatório de Ficha Técnica → filtro "Etapa" (`ddlEtapa`); e
   Estoque > Cadastros > Produto de Terceiro → "+ Novo" → aba "Dados Adicionais" → combo "Utilizado Etapa"
-  (`form-etapa`)
+  (`form-etapa`); e Comercial > Desenv. de Produtos > Referência → "Editar" → aba "Etapas" → a lista
+  "ETAPAS DA REFERÊNCIA" (`form-etapas`)
 - **Como reproduzir:** logar com `admin44` (unidade REPUBLICA INDUSTRIA DE ESQUADRIAS, grupo próprio) → abrir
   PCP > Produção > Etapa → "Buscar" sem filtro: a grid traz **"Total: 1 registro(s)"** (só "CORTE", id 252) →
   abrir Comercial > Desenv. de Produtos > Relatório de Ficha Técnica → abrir o combo "Etapa": vêm **173 opções**,
@@ -45,7 +46,13 @@ Numere `AC-01`, `AC-02`… em sequência; não renumere nem apague (o resolvido 
   "10 REMANCHES", "COLAGEM DE STRASS") → o mesmo em Produto de Terceiro, aba "Dados Adicionais", "Utilizado Etapa"
 - **Observado:** os dois combos oferecem as etapas de **todos os grupos econômicos** da base. O usuário da
   REPUBLICA, que tem uma etapa só, pode escolher no relatório e no cadastro de produto de terceiro etapas que não
-  são do grupo dele.
+  são do grupo dele. Na aba "Etapas" da Referência o efeito é pior: a etapa escolhida ali vira passo de execução
+  da ficha técnica, então uma etapa de outro grupo entra na produção do item.
+
+  **O contraste está medido** (card 3045 r2, 2026-12-27): a **grid** de Etapa filtra certo — vista do grupo
+  MN VARIEDADES (`admin1`), traz "Total: 147 registro(s)" e nenhuma "QA ETAPA 3045", que são do grupo da
+  REPUBLICA; vista da REPUBLICA (`admin44`), traz 4. Os **combos**, na mesma base, trazem 175 ou 176 opções, com
+  as etapas dos dois grupos e quatro "CORTE". O defeito está nos métodos de combo, não na listagem.
 - **Esperado:** só as etapas do grupo econômico da unidade ativa, como faz o combo "Etapa final" da aba PCP dos
   Parâmetros - Unidade de Negócio, que na mesma sessão trouxe apenas "-- Selecione --" e "CORTE".
 - **Por que não é do card:** o card 3045 proíbe explicitamente mexer nos combos de etapa — "Não alterar nenhum
@@ -57,7 +64,9 @@ Numere `AC-01`, `AC-02`… em sequência; não renumere nem apague (o resolvido 
   comentário de entrega do card 3045 (id 3415878, 2026-12-24), chegou ao mesmo achado por conta própria: "no
   Produto de Terceiro, o combo 'Utilizado Etapa' lista etapas de todos os grupos econômicos, não só as do grupo
   logado (a CORTE aparece 4 vezes). É anterior a esta entrega. Vale um card próprio?" — a pergunta dele sobre
-  abrir um card próprio está com o testador.
+  abrir um card próprio está com o testador. **Terceira tela, card 3045 r2, 2026-12-27, Matheus Nascimento**
+  (CEN-33): a aba "Etapas" da Referência, com 175 opções e quatro "CORTE" — as três etapas QA do grupo da
+  REPUBLICA aparecem ali como quaisquer outras.
 - **Prints:** `validacoes/3045-aba-esquadrias-na-etapa/r1-2026-12-24-matheus-nascimento/prints/P03-homolog-grid-etapa-sem-colunas-novas.png`
   (a grid da REPUBLICA com 1 registro) e `P07-homolog-combo-etapa-final-parametros.png` (o combo que filtra certo,
   para contraste)
