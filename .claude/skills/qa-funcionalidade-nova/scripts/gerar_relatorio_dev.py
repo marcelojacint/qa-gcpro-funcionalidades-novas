@@ -26,6 +26,10 @@ Os PAD (padrão do card de padronização, hoje o #2078) não viram item numerad
 "Ajustar também conforme o card de padronização", com o par de prints de cada um.
 Card aprovado (nenhum item a ajustar nem PAD): "@<dev> Card aprovado, não há nada a ajustar.", com o "O que foi
 corrigido" da rodada anterior em ☑.
+Reteste (CAND-021, promovida em 2026-12-30): com checklist-dev.json na rodada anterior, o "O que foi corrigido" sai
+dele, um ponto por ajuste, ☑ só no que a tabela "Rodada anterior" dá como CORRIGIDA ou ACEITA e ☐ "(conferir)" no
+que ela não confirma; o status de cenário é lido na última célula. Barra escapada ("\|") dentro de célula e do
+texto alternativo é texto, e print citado num item que não foi para anexos-dev/ gera aviso (CAND-025).
 "Como reproduzir" começa no nome da tela (sai o caminho de menu e o contexto antes dele). Os prints entram como
 "Tela homologação:" e "Padrão a seguir:"; o texto do card na coluna Esperado de uma falha não se
 repete (já está no campo Esperado). O que está conforme ou aceito não entra; referências internas (P07, CEN-05,
@@ -43,7 +47,13 @@ from pathlib import Path
 
 DECISAO_PENDENTE = re.compile(r"^- \*\*Decisão:\*\* PENDENTE\s*$", re.MULTILINE)
 CAMPO = re.compile(r"^- \*\*(.+?):\*\*\s*(.*)$")
-IMAGEM = re.compile(r"!\[([^\]]*)\]\(prints/([^)\s]+)\)")
+IMAGEM = re.compile(r"!\[((?:[^\]\\]|\\.)*)\]\(prints/([^)\s]+)\)")
+# Barra vertical escapada ("\|") é texto dentro da célula, não separador (CAND-025, promovida em 2026-12-30).
+SEPARADOR_CELULA = re.compile(r"(?<!\\)\|")
+
+
+def celulas_da_linha(linha):
+    return [c.strip().replace("\\|", "|") for c in SEPARADOR_CELULA.split(linha.strip().strip("|"))]
 SEVERIDADES = ["ALTA", "MÉDIA", "BAIXA"]
 PASTA_ANEXOS = "anexos-dev"
 EXTENSOES_PRINT = {".png", ".jpg", ".jpeg", ".webp", ".bmp"}
@@ -100,7 +110,7 @@ def ler_bloco(bloco):
         else:
             atual = None
             if linha.startswith("|"):
-                tabela.append([celula.strip() for celula in linha.strip().strip("|").split("|")])
+                tabela.append(celulas_da_linha(linha))
     evidencias = []
     for linha in tabela[2:]:
         for cabecalho, celula in zip(tabela[0], linha):
@@ -201,7 +211,7 @@ def retorno_qa_anterior(checklist, numeracao):
     for linha in corpo.splitlines():
         if not linha.startswith("|"):
             continue
-        celulas = [c.strip() for c in linha.strip().strip("|").split("|")]
+        celulas = celulas_da_linha(linha)
         ajuste = AJUSTE_ANTERIOR.match(celulas[0])
         if not ajuste:
             continue
@@ -228,6 +238,76 @@ def retorno_qa_anterior(checklist, numeracao):
     return "\n".join([cabeca] + linhas)
 
 
+ENCERRAMENTO_LIVRE = re.compile(r"^- (\d{4})-(\d{2})-(\d{2}) — .*?encerrada", re.MULTILINE)
+MAPA_ORDEM = re.compile(r"relatório do dev na ordem de uso \(--ordem\): (.+?)\.\s*$", re.MULTILINE)
+
+
+def corrigido_do_checklist(origem, numeracao):
+    """"O que foi corrigido" do reteste (CAND-021, promovida em 2026-12-30): um ponto por ajuste do
+    checklist-dev.json da rodada anterior, com o mesmo texto. O ponto chega ao item do relatório anterior pelo
+    número ("01" = Falha 01 = FAL-01, pela correspondência gravada no Histórico de lá) e a situação vem da tabela
+    "Rodada anterior" do relatório atual: CORRIGIDA ou ACEITA → ☑; PERSISTE ou PARCIAL → ☐ com o item novo;
+    sem situação → ☐ "(conferir)". Nunca ☑ por omissão: o que o relatório não confirma, a revisão confirma.
+    Devolve (linhas, resolvidos, total) ou None quando não há checklist anterior."""
+    import json
+    texto = origem.read_text(encoding="utf-8") if origem.is_file() else ""
+    anterior = re.search(r"\(anterior: `([^`]+)`\)", texto)
+    if not anterior:
+        return None
+    pasta_anterior = origem.parent.parent / Path(anterior.group(1)).name
+    arquivo = pasta_anterior / "checklist-dev.json"
+    if not arquivo.is_file():
+        return None
+    try:
+        checklist = json.loads(arquivo.read_text(encoding="utf-8"))
+    except (ValueError, OSError):
+        return None
+    rel_anterior = pasta_anterior / "relatorio.md"
+    bruto_ant = rel_anterior.read_text(encoding="utf-8") if rel_anterior.is_file() else ""
+    numero_para_ident = {}
+    mapa = MAPA_ORDEM.findall(bruto_ant)
+    if mapa:
+        for par in mapa[-1].split(", "):
+            rotulo, _, idents = par.partition(" = ")
+            numero_para_ident[rotulo.split()[-1]] = [i.strip() for i in idents.split("+")]
+    situacao = {}
+    corpo = re.search(r"^## Rodada anterior\s*$(.*?)(?=^## |\Z)", re.sub(r"<!--.*?-->", "", texto, flags=re.DOTALL),
+                      re.MULTILINE | re.DOTALL)
+    for linha in (corpo.group(1).splitlines() if corpo else []):
+        if not linha.startswith("|"):
+            continue
+        celulas = celulas_da_linha(linha)
+        item = re.match(r"r\d+ ((?:FAL|DIV|CONF|OBS|PAD)-\d+)", celulas[0])
+        if item and len(celulas) > 1:
+            situacao[item.group(1)] = celulas[1]
+    datas = ENCERRAMENTO_LIVRE.findall(bruto_ant)
+    quando = f"checklist de {datas[-1][2]}/{datas[-1][1]}" if datas else f"checklist da {pasta_anterior.name[:2]}"
+    linhas, resolvidos, total = [], 0, 0
+    for numero, ajustes in checklist.items():
+        estados = [situacao.get(i, "") for i in numero_para_ident.get(numero, [])]
+        estado = next((e for e in estados if e), "")
+        ref = re.search(r"\b((?:FAL|DIV|CONF)-\d+)\b", estado)
+        for ajuste in ajustes:
+            texto_ajuste = ajuste[1] if isinstance(ajuste, (list, tuple)) and len(ajuste) > 1 else str(ajuste)
+            total += 1
+            if estado.startswith("CORRIGIDA"):
+                marca, nota = "☑", " — corrigido"
+            elif estado.startswith("ACEITA"):
+                marca, nota = "☑", " — aceito, fica como está"
+            elif estado.startswith(("PERSISTE", "PARCIAL")) and ref:
+                marca, nota = "☐", f" — ver {numeracao.get(ref.group(1), ref.group(1))}"
+            elif estado.startswith("NÃO VERIFICADA"):
+                marca, nota = "☐", " (não verificado nesta rodada)"
+            else:
+                marca, nota = "☐", " (conferir)"
+            resolvidos += marca == "☑"
+            linhas.append(f"- {marca} {texto_ajuste}{nota}")
+    if not linhas:
+        return None
+    cabeca = f"**O que foi corrigido ({quando}, {total} ponto{'s' if total != 1 else ''})**"
+    return [cabeca, ""] + linhas, resolvidos, total
+
+
 TITULO_ITEM_DEV = re.compile(
     r"^\*\*((?:Falha|Divergência|Confirmação|Observação|Responsividade|Ajuste visual) \d{2}): (.+?)\*\*$",
     re.MULTILINE)
@@ -245,7 +325,11 @@ def card_aprovado(origem, retorno):
     anterior = re.search(r"\(anterior: `([^`]+)`\)", texto)
     pasta_anterior = origem.parent.parent / Path(anterior.group(1)).name if anterior else None
     dev_anterior = pasta_anterior / "relatorio-dev.md" if pasta_anterior else None
-    if dev_anterior and dev_anterior.is_file():
+    do_checklist = corrigido_do_checklist(origem, {})
+    if do_checklist:
+        linhas, resolvidos, total = do_checklist
+        saida += linhas + ["", f"{resolvidos} dos {total} pontos estão resolvidos.", ""]
+    elif dev_anterior and dev_anterior.is_file():
         itens = TITULO_ITEM_DEV.findall(dev_anterior.read_text(encoding="utf-8"))
         rel_anterior = pasta_anterior / "relatorio.md"
         datas = ENCERRADA.findall(rel_anterior.read_text(encoding="utf-8")) if rel_anterior.is_file() else []
@@ -342,7 +426,14 @@ def main():
         bruto = re.sub(r"<!--.*?-->", "", bruto, flags=re.DOTALL)  # exemplos do modelo não são cenários
         declarado = re.search(r"^\| Resultado \| (.+?) \|", bruto, re.MULTILINE)
         resultado = declarado.group(1).strip() if declarado else ""
-        nao_verificados = re.findall(r"^\| (CEN-\d+) \|.*\| NÃO VERIFICADO \|", bruto, re.MULTILINE)
+        # O status é a última célula (como no conferir_relatorio.py): a coluna "Antes" do reteste também pode dizer
+        # NÃO VERIFICADO (CAND-021, promovida em 2026-12-30).
+        linhas_cen = {}
+        for linha in bruto.splitlines():
+            if re.match(r"^\| CEN-\d+ \|", linha):
+                celulas = celulas_da_linha(linha)
+                linhas_cen[celulas[0]] = celulas
+        nao_verificados = [ident for ident, celulas in linhas_cen.items() if celulas[-1] == "NÃO VERIFICADO"]
         if resultado.startswith("NÃO CONFORME"):
             sys.exit('O cabeçalho diz Resultado "NÃO CONFORME", mas não há nenhum item a ajustar no relatório. '
                      "Os números e o Resultado não batem: corrija um dos dois antes de gerar o retorno ao dev.")
@@ -356,8 +447,7 @@ def main():
             if nao_verificados:
                 saida += ["", "Ficou sem verificar:", ""]
                 for ident in nao_verificados:
-                    motivo = re.search(r"^\| " + ident + r" \| (.+?) \|.*\| NÃO VERIFICADO \|", bruto, re.MULTILINE)
-                    coluna = motivo.group(1).strip() if motivo else ""
+                    coluna = linhas_cen[ident][1] if len(linhas_cen[ident]) > 1 else ""
                     saida.append(f"- {ident} — {coluna}")
             saida += card_aprovado(origem, retorno)
         else:
@@ -381,6 +471,13 @@ def main():
         saida += ["", retorno]
         if pads or itens:
             saida += ["", "Abaixo, o que ainda precisa de ajuste."]
+    else:
+        do_checklist = corrigido_do_checklist(origem, numeracao)
+        if do_checklist:
+            linhas, resolvidos, total = do_checklist
+            a_ajustar = len(itens)
+            saida += [""] + linhas + ["", f"{resolvidos} dos {total} pontos estão resolvidos.", "",
+                                      f"**O que precisa ser ajustado ({a_ajustar} ponto{'s' if a_ajustar != 1 else ''})**"]
     if pads:
         # Um bloco só (sem linha em branco no meio): a página de correções e o PDF o mantêm antes dos itens.
         saida += ["", "\n".join(
@@ -428,6 +525,22 @@ def main():
     destino = origem.with_name("relatorio-dev.md")
     destino.write_text("\n".join(saida).rstrip() + "\n", encoding="utf-8")
     print(f"Gerado: {destino}")
+    # Print citado num item que não foi parar em anexos-dev/ (texto alternativo que o leitor não entendeu, por
+    # exemplo) iria ao dev como imagem quebrada, sem aviso (CAND-025, promovida em 2026-12-30).
+    citados = set()
+    for secao, prefixo in (("Falhas", "FAL-"), ("Divergências", "DIV-"), ("A confirmar", "CONF-"),
+                           ("Observações", "OBS-"), ("Padronização", "PAD-")):
+        for bloco in blocos(secoes.get(secao), prefixo):
+            if prefixo == "CONF-" and not DECISAO_PENDENTE.search(bloco):
+                continue
+            citados.update(re.findall(r"\]\(prints/([^)\s]+)\)", bloco))
+    for secao, prefixo in (("Problemas", "RESP-"), ("Ajustes visuais", "VIS-")):
+        for bloco in blocos(secoes_resp.get(secao), prefixo):
+            citados.update(re.findall(r"\]\(prints/([^)\s]+)\)", bloco))
+    faltando = sorted(citados - set(ja_mostrado))
+    for arquivo in faltando:
+        print(f"ATENÇÃO: o print {arquivo} é citado num item, mas não foi para {PASTA_ANEXOS}/ — confira o texto "
+              "alternativo da imagem (barra, colchete) antes de mandar ao dev.", file=sys.stderr)
     print(f"{len(fals)} falha(s) · {len(confs)} pendente(s) de confirmação · {len(obs)} observação(ões)"
           f" · {len(pads)} para o card de padronização · {len(resps)} de responsividade"
           f" · {len(viss)} ajuste(s) visual(is)")

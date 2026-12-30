@@ -43,4 +43,7 @@ cada ajuste do `checklist-dev.json` da rodada anterior, na mesma ordem e com o m
 e ☐ no que continua, com " — " e o que se viu (no ☐, o item novo que trata dele); a contagem ("5 dos 6 pontos estão
 resolvidos"); e então **"O que precisa ser ajustado (K pontos)"**, com os itens. Nunca só os itens novos: o dev
 precisa ver o que deu certo e o que falta. Card sem nada a ajustar: "Card aprovado, não há nada a ajustar.", com os
-☑ — o `gerar_relatorio_dev.py` já monta esse caso.
+☑. O `gerar_relatorio_dev.py` monta as duas formas a partir do `checklist-dev.json` da rodada anterior: ☑ só no que a
+tabela "Rodada anterior" dá como CORRIGIDA ou ACEITA, ☐ com o item novo no que persiste, e ☐ "(conferir)" no que o
+relatório não confirma (observações, por exemplo) — esses a revisão decide, olhando o que se mediu, e nunca viram ☑
+por omissão. *(CAND-021, promovida em 2026-12-30: 3045 r3, 2674 r2 — Matheus Nascimento)*
