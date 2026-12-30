@@ -49,6 +49,10 @@ navegador (login, avisos, PDF, sessão que cai, relatório pesado) está em
   `Producao_EtapaEsquadrias` voltou `count: 0` com `infoCode` 15 e 17, e o
   `scripts/Modelagem/20261223_EtapaAcompanhamentoEsquadrias.sql` não estava na branch padrão, cuja pasta
   `Modelagem/` para no `20261207`; foi lido pelo commit `f142b79a`, vinculado ao card)*
+- **Campo dentro de `<fieldset disabled>` mantém `disabled = false` no DOM.** É assim que a tela .NET Core trava o
+  modo "Visualizar". Meça "travado" com `isEnabled()` do Playwright ou com `matches(':disabled')`, nunca pela
+  propriedade `disabled` do campo. `depende-de: playwright` *(card 2674 r2, 2026-12-28, Matheus Nascimento — lida
+  pela propriedade, a tela parecia ter 25 de 34 campos editáveis; os 34 estavam travados)*
 
 ## Débito de cobertura
 

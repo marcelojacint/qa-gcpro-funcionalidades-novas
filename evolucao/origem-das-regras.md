@@ -16,6 +16,51 @@ Formato:
 - **Revalidar se:** <o mecanismo que, mudando, a invalida (depende-de)>
 ```
 
+## CAND-019 — Olhe o terreno antes de escrever o esperado que depende dele
+
+- **Onde está:** `.claude/skills/qa-funcionalidade-nova/references/montar-cenarios.md`, "Pré-condições e massa"
+- **Promovida em:** 2026-12-30, por Matheus Nascimento, na manutenção de 2026-12-30 — a primeira pelo critério de
+  um testador só (3 cards diferentes e o OK dele, item a item)
+- **Por quê:** o esperado escrito sobre uma base que ninguém olhou erra por premissa, e o erro só aparece na
+  execução, quando o passo a passo já foi ao testador. Relato do dev descreve a base dele; o roteiro do card não é o
+  terreno da tela; consulta com coluna suposta gasta uma ida ao testador.
+- **Precedentes:**
+  - card 3041 r1, 2026-12-21, Matheus Nascimento — a massa indicada pelo dev estava fora do alcance do login do QA.
+  - card 2955 r1, 2026-12-22, Matheus Nascimento — o CT-01 do card não bastava como roteiro: a tela exige mais quatro
+    campos que nenhum passo previa.
+  - card 3044 r1, 2026-12-27, Matheus Nascimento — o "ok" do dev sobre as grades da unidade não tinha lastro (estavam
+    vazias), e as consultas usaram `IdUnidadeNegocio` numa tabela cuja chave é `IdParametroUnidadeNegocio`.
+- **Revalidar se:** a homolog passar a ter massa fixa e conhecida por card (aí o "olhar antes" vira conferir a massa).
+
+## CAND-021 — O retorno do reteste sai do checklist entregue, e só o confirmado vira ☑
+
+- **Onde está:** `.claude/skills/qa-funcionalidade-nova/scripts/gerar_relatorio_dev.py` (`corrigido_do_checklist`,
+  `celulas_da_linha`) e `references/reteste.md`, "O retorno ao dev no reteste"
+- **Promovida em:** 2026-12-30, por Matheus Nascimento, na manutenção de 2026-12-30 (risco ao resultado: o retorno
+  diria ao dev que ele fez o que não fez)
+- **Por quê:** o "O que foi corrigido" é o que o dev lê primeiro, e o script o montava a partir dos **itens** do
+  relatório anterior, não dos **pontos** do checklist, e só no card aprovado. Num reteste reprovado não saía nada;
+  no aprovado, tudo saía ☑. E a contagem dos não verificados lia o texto em qualquer coluna, inclusive a "Antes".
+- **Precedentes:**
+  - card 3045 r3, 2026-12-28, Matheus Nascimento — contou 4 não verificados quando eram 2, e escreveu "1 ponto" para
+    um checklist de 2, com o `c01a` não feito.
+  - card 2674 r2, 2026-12-30, Matheus Nascimento — o rascunho do reteste reprovado saiu sem o "O que foi corrigido";
+    os 11 pontos foram escritos à mão. Com o script novo, na cópia de teste, saíram 8 ☑ e 3 ☐ "(conferir)" — os três
+    da r1 que eram observações, que a revisão confirma olhando o que se mediu.
+- **Revalidar se:** o formato do `checklist-dev.json` mudar (a CAND-024 propõe acrescentar a fonte a cada ponto).
+
+## CAND-025 — Barra escapada é texto, e print que não chegou a `anexos-dev/` avisa
+
+- **Onde está:** `.claude/skills/qa-funcionalidade-nova/scripts/gerar_relatorio_dev.py` (`IMAGEM`,
+  `SEPARADOR_CELULA` e o aviso depois de gravar)
+- **Promovida em:** 2026-12-30, por Matheus Nascimento, na manutenção de 2026-12-30 (risco à evidência, 1 ocorrência)
+- **Por quê:** a skill manda escrever `\|` dentro de célula de tabela, e o script cortava a célula ali: o texto
+  alternativo quebrava, o print não era copiado e a falha ia ao dev com imagem quebrada, **sem aviso**.
+- **Precedentes:**
+  - card 2674 r2, 2026-12-30, Matheus Nascimento — o P44, segundo print da FAL-05 (a principal da rodada), ficou fora
+    de `anexos-dev/`; só se viu lendo o rascunho.
+- **Revalidar se:** o modelo de relatório deixar de pôr os prints em tabela.
+
 ## CAND-006 — Evidência efêmera se captura no instante, nunca depois
 
 - **Onde está:** `.claude/skills/qa-funcionalidade-nova/references/navegador.md`, "Tropeços conhecidos"

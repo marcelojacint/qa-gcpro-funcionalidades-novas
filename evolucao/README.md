@@ -22,7 +22,9 @@ encerramento **registra**, e a mudança só acontece na **manutenção**, uma et
 - **Filtro antes de oferecer.** No encerramento só vira sugestão o que é muito válido: risco à evidência ou ao
   resultado, atrito que custou parte da rodada, regra que aprovaria algo errado, cenário que faltou e fez o card
   voltar, triagem que errou o par. O resto fica só no Histórico. No máximo três por rodada.
-- **Promoção (na manutenção):** 3 rodadas independentes (cards diferentes), com pelo menos 2 testadores; regra de
+- **Promoção (na manutenção):** 3 rodadas independentes (cards diferentes) — com mais de um testador usando o
+  repositório, de pelo menos 2 testadores; enquanto só um usar, o OK explícito dele na manutenção, item a item, faz
+  as vezes do segundo (decisão de Matheus Nascimento, 2026-12-30); regra de
   Playwright, 2 rodadas com a ferramenta; integridade da evidência ou risco à base, 1 ocorrência grave, com aprovação
   explícita e o motivo registrado. Fato do ambiente do GCPro vai para o terreno, não vira regra geral.
 - **Proveniência:** regra promovida termina com `*(CAND-NNN, promovida em AAAA-MM-DD: <cards e testadores>)*`; o

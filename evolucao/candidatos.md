@@ -19,7 +19,7 @@ candidato para mudar o resultado da validação em andamento. Vale para as três
 
 | Escopo | Evidência mínima |
 |---|---|
-| Regra de QA (skill ou modelo) | 3 rodadas independentes (cards diferentes), com pelo menos 2 testadores |
+| Regra de QA (skill ou modelo) | 3 rodadas independentes (cards diferentes). Com mais de um testador usando o repositório, de pelo menos 2 testadores; enquanto só um usar, o OK explícito dele na manutenção, item a item, faz as vezes do segundo *(Matheus Nascimento, 2026-12-30)* |
 | Playwright | 2 rodadas independentes com a ferramenta |
 | Integridade da evidência ou risco à base | 1 ocorrência grave, com aprovação explícita e o motivo registrado |
 | Terreno do GCPro (fato do ambiente) | vai para o terreno em `aprendizados.md` quando confirmado; nunca vira regra geral |
@@ -43,10 +43,10 @@ Numere em sequência (`CAND-001`, `CAND-002`…) e não renumere: o número é c
 
 ## Candidatos ativos
 
-Última auditoria: 2026-12-28 (Matheus Nascimento: promovidas CAND-001+009+016 fundidas, CAND-003, CAND-005,
-CAND-006, CAND-017 e a nova CAND-020; CAND-002 descartada por virar terreno; CAND-019 passou a CONFIRMADO com três
-cards. Critério de promoção revisto no mesmo dia. Ativos que seguem CANDIDATO: 004, 007, 008, 010, 011, 012, 013,
-014, 015, 018). Acrescentadas no encerramento do 3045 r3, 2026-12-28: CAND-021 e CAND-022. Acrescentadas no encerramento do 2674 r2, 2026-12-30: CAND-023, CAND-024 e CAND-025.
+Última auditoria: 2026-12-30 (Matheus Nascimento: promovidas CAND-019, CAND-021 e CAND-025; CAND-004 descartada,
+coberta pela C63 do `navegador.md`; CAND-010 com a 2ª ocorrência; critério de promoção ajustado para um testador só;
+reforçados o C14 do modelo de cadastro e a regra de máscara do modelo de catálogo; terreno novo do `<fieldset
+disabled>`. Ativos que seguem CANDIDATO: 007, 008, 010, 011, 012, 013, 014, 015, 018, 022, 023, 024).
 
 ### CAND-001 — Modal aberta bloqueia a navegação e os prints da leva seguinte mostram a tela anterior, sem erro: fechar e confirmar o fechamento antes de sair da tela
 
@@ -106,7 +106,7 @@ cards. Critério de promoção revisto no mesmo dia. Ativos que seguem CANDIDATO
 
 ### CAND-004 — Chrome preso por outra sessão do Claude trava o Playwright e o `browser_close` não solta: conferir de quem é o processo antes de matar
 
-- **Estado:** CANDIDATO
+- **Estado:** DESCARTADO em 2026-12-30 — já coberta pela C63 do `navegador.md` ("Navegador em uso: descubra de quem é antes de perguntar", herdada do qa-gcpro). Na 2674 r2 o mesmo caso se resolveu seguindo a C63
 - **Categoria:** NAVEGADOR
 - **Escopo:** `.claude/skills/qa-funcionalidade-nova/references/navegador.md`, "Tropeços conhecidos".
 - **Ocorrências:**
@@ -255,6 +255,12 @@ cards. Critério de promoção revisto no mesmo dia. Ativos que seguem CANDIDATO
     **ficou NÃO VERIFICADO** — o único dos 62. O comentário também fechou o CEN-54 e confirmou o AC-01. A skill
     lê o card uma vez, na triagem, e não manda reler antes de encerrar; num card cuja entrega o dev ainda estava
     descrevendo, isso custou um cenário e mandou ao testador um passo a passo com o alvo errado.
+  - card 2674 r2, 2026-12-29, Matheus Nascimento — o dev publicou uma entrega nova (id 3422617) com a rodada em
+    andamento: o cálculo da nota passou a somar o IBS/CBS ao total e entrou uma trava para cinco CSTs. Os esperados
+    do CEN-104 e do CEN-105 foram reescritos antes de executar, o CEN-106 ficou sem objeto (o CST 620 deixou de
+    ser cadastrável) e entraram 12 cenários novos. Desta vez a entrega foi achada porque a rodada foi retomada
+    relendo o card; nada no encerramento mandava. *(somada na auditoria de 2026-12-30, lendo a coluna "Previsões
+    erradas" das métricas)*
 - **Contradições:** nenhuma. A `qa-triagem-legado` já manda ler o comentário de entrega do dev, mas só no começo:
   o que falta é a releitura no fim.
 - **Mudança proposta:** no passo 1 do encerramento da `qa-funcionalidade-nova`, antes de montar a mensagem de
@@ -435,7 +441,7 @@ cards. Critério de promoção revisto no mesmo dia. Ativos que seguem CANDIDATO
 
 ### CAND-019 — A montagem dos cenários não levanta o terreno antes: o "ok" do dev sobre a base vira premissa, e a consulta sai antes da estrutura da tabela
 
-- **Estado:** CONFIRMADO
+- **Estado:** PROMOVIDO em 2026-12-30 (`qa-funcionalidade-nova/references/montar-cenarios.md`, "Pré-condições e massa")
 - **Categoria:** MONTAGEM
 - **Escopo:** `.claude/skills/qa-funcionalidade-nova/references/montar-cenarios.md` e o passo 2 da SKILL.md.
 - **Ocorrências:**
@@ -495,7 +501,7 @@ cards. Critério de promoção revisto no mesmo dia. Ativos que seguem CANDIDATO
 
 ### CAND-021 — O `gerar_relatorio_dev.py` conta cenários e pontos do checklist de um jeito que o `conferir_relatorio.py` não confirma, e o retorno ao dev sai errado
 
-- **Estado:** CANDIDATO
+- **Estado:** PROMOVIDO em 2026-12-30 (`scripts/gerar_relatorio_dev.py`: status pela última célula; "O que foi corrigido" do `checklist-dev.json` anterior; e `references/reteste.md`)
 - **Categoria:** SCRIPT
 - **Escopo:** `.claude/skills/qa-funcionalidade-nova/scripts/gerar_relatorio_dev.py`, a contagem de cenários não
   verificados (linha 345) e o bloco "O que foi corrigido".
@@ -508,6 +514,10 @@ cards. Critério de promoção revisto no mesmo dia. Ativos que seguem CANDIDATO
     do checklist que foi entregue ao dev: saiu "rodada r2, 1 ponto" quando o checklist de 27/12 tinha dois
     (`c01a` e `c01b`), e o `c01a` **não foi feito**. Publicado como veio, o comentário diria ao dev que ele
     cumpriu os dois. Os dois foram corrigidos à mão, e o retorno teve de ser reescrito inteiro.
+  - card 2674 r2, 2026-12-30, Matheus Nascimento — reteste NÃO CONFORME com checklist de 11 pontos na r1: o
+    rascunho saiu direto em "Falhas", **sem** o "O que foi corrigido" que o `reteste.md` manda pôr logo depois do
+    "@" — o script só monta essa parte no card aprovado. Os 11 pontos foram escritos à mão. *(somada na manutenção
+    de 2026-12-30)*
 - **Contradições:** nenhuma. É vizinho da CAND-017 (promovida em 2026-12-28), que fez o script recusar "card
   aprovado" com resultado inconclusivo — e que funcionou nesta rodada. O defeito aqui é de contagem, não de
   veredito.
@@ -575,7 +585,7 @@ cards. Critério de promoção revisto no mesmo dia. Ativos que seguem CANDIDATO
 
 ### CAND-025 — O `gerar_relatorio_dev.py` perde o print quando o texto alternativo tem `\|` e não avisa: a falha vai ao dev com imagem quebrada
 
-- **Estado:** CANDIDATO
+- **Estado:** PROMOVIDO em 2026-12-30 (`scripts/gerar_relatorio_dev.py`: `\|` é texto dentro de célula e do texto alternativo; aviso de print citado fora de `anexos-dev/`)
 - **Categoria:** SCRIPT
 - **Escopo:** `.claude/skills/qa-funcionalidade-nova/scripts/gerar_relatorio_dev.py` (leitura das imagens dos
   itens).
