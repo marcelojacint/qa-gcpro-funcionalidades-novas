@@ -71,6 +71,12 @@ autorizada). Descobrir no meio do teste custa uma interrupção; antes, quinze m
   uma tela de parâmetros pode reenviar o formulário inteiro).
 - A homolog é compartilhada com a legado e com o resto do time: nada de massa em volume sem combinar.
 - Massa que se mostrou útil vai para o catálogo da funcionalidade no encerramento.
+- **Olhe o terreno antes de escrever o esperado que depende dele.** Cenário cujo esperado depende do estado da base
+  (grade que já tem linha, registro que já existe, cadastro de apoio) não sai sem antes olhar esse estado na
+  homolog, nem que seja abrindo a tela. O relato do dev sobre o que está na base é contexto, não evidência: a base
+  dele não é a da homolog. Em consulta ao banco, a de **estrutura** (`INFORMATION_SCHEMA.COLUMNS`) vem antes da de
+  **dado** — nome de coluna suposto é a forma mais barata de gastar uma ida ao testador. *(CAND-019, promovida em
+  2026-12-30: 3041 r1, 2955 r1, 3044 r1 — Matheus Nascimento)*
 
 ## Escrever o cenário
 
