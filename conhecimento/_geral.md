@@ -10,9 +10,6 @@ Recado de um testador para outro. As skills leem esta seção no início de toda
 está validando, mostre-o antes de qualquer outra ação e, depois que ele ler, apague o aviso (commit próprio). Seção
 sem aviso fica só com esta explicação.
 
-- Manutenção das skills em andamento por Matheus Nascimento desde 2026-12-30 — não edite skills nem modelos até o
-  aviso sair.
-
 ## Decisões herdadas do qa-gcpro
 
 As "Decisões do time" de `padroes-legado/_geral.md` do **qa-gcpro** valem aqui para tudo o que é das telas novas —
