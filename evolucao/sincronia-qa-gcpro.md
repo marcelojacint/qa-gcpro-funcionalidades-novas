@@ -14,7 +14,7 @@ lido ao vivo do qa-gcpro a cada validação.
 |---|---|---|---|
 | `.claude/skills/qa-responsividade/` | `.claude/skills/qa-responsividade/` | b2dd0e0c | adaptada: chamada pela qa-funcionalidade-nova, sem reteste pontual |
 | `.claude/skills/qa-paridade-legado/references/navegador.md` | `.claude/skills/qa-funcionalidade-nova/references/navegador.md` | b2dd0e0c | cabeçalho, autorização e ambientes reescritos (só a homolog; a legado só na triagem, para ver se há correlação); o resto copiado |
-| `.claude/skills/qa-paridade-legado/scripts/gerar_relatorio_dev.py` | `.claude/skills/qa-funcionalidade-nova/scripts/gerar_relatorio_dev.py` | e304dbb | adaptado: falhas (FAL) no lugar das divergências; o código das DIV ficou, sem uso, para facilitar a sincronia |
+| `.claude/skills/qa-paridade-legado/scripts/gerar_relatorio_dev.py` | `.claude/skills/qa-funcionalidade-nova/scripts/gerar_relatorio_dev.py` | a11d5f54 | adaptado: falhas (FAL) no lugar das divergências; o código das DIV ficou, sem uso, para facilitar a sincronia |
 | `.claude/skills/qa-paridade-legado/scripts/gerar_pagina_dev.py` | `.claude/skills/qa-funcionalidade-nova/scripts/gerar_pagina_dev.py` | e304dbb | adaptado: "Falha" nos itens |
 | `.claude/skills/qa-paridade-legado/scripts/preparar_entrega_dev.py` | `.claude/skills/qa-funcionalidade-nova/scripts/preparar_entrega_dev.py` | e304dbb | adaptado: "Falha" nos itens |
 | `.claude/skills/qa-paridade-legado/scripts/print_colado.py` | `.claude/skills/qa-funcionalidade-nova/scripts/print_colado.py` | e304dbb | igual |
@@ -38,6 +38,11 @@ O que mudou no qa-gcpro e ficou de fora daqui de propósito, com data, quem deci
   morto, num script que acabou de ser mexido pela CAND-017. **Reavaliar quando** a primeira PAD for registrada
   numa rodada daqui. A Base do `gerar_relatorio_dev.py` fica em `e304dbb` de propósito, para a próxima manutenção
   ver este commit de novo.
+- **2026-12-30, Matheus Nascimento — C59, de novo. NÃO TRAZER, e a Base sobe para `a11d5f54`.** Em 11 rodadas a
+  coluna PAD segue **0**. Deixar a Base parada fazia o gatilho acender em toda manutenção sem nada novo a decidir;
+  a decisão fica registrada aqui e **reavalia-se na primeira PAD** registrada numa rodada daqui. Nesta mesma
+  manutenção a cópia daqui recebeu a CAND-021 e a CAND-025, que o qa-gcpro não tem: na próxima sincronia, comparar
+  com cuidado as funções `corrigido_do_checklist` e `celulas_da_linha`.
 - **2026-12-28, Matheus Nascimento — C111, C112 (navegador) e C34, C44 e a severidade (responsividade). TRAZIDAS.**
   Commits `89a4e570` e `c8941631`. São da homolog e do UIkit, que é o terreno daqui: homolog lenta (esperar o
   elemento), Escape que fecha o modal inteiro, testar nos tamanhos mais usados em vez de varrer larguras, reteste
