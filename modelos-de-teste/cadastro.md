@@ -20,7 +20,7 @@ Junte com `transversal-telas-novas.md`.
 | C11 | O registro na grid, no detalhe e onde mais aparece (outra tela, relatório) | o mesmo valor e formato em todos | Modelo |
 | C12 | "Editar": campos bloqueados e carregados | o que não pode mudar fica travado; os valores vêm do registro | Card |
 | C13 | Editar, mudar um campo e "CANCELAR" | nada gravado | Modelo |
-| C14 | Editar com a mesma regra da inclusão (o obrigatório da inclusão, vazio na edição) | barra igual à inclusão | Card |
+| C14 | Editar com a mesma regra da inclusão: o obrigatório da inclusão **apagado** na edição (Ctrl+A, Delete no campo preenchido) e "SALVAR" | barra igual à inclusão, ou grava vazio; nunca grava o valor antigo com sucesso (o valor pode ficar guardado num atributo do campo e voltar na reabertura) | Card / Modelo *(reforçado em 2026-12-30: achou falha em 3045 r1 e 2674 r2, Matheus Nascimento)* |
 | C15 | Excluir/inativar um registro de teste (grava) | confirmação antes; depois, some da grid ou aparece inativo, como o card diz | Card / Padrão |
 | C16 | Excluir registro em uso (com vínculo noutra tela) | barra com aviso, ou o card diz o que acontece | Card |
 | C17 | Registro inativo nas listas de outras telas | não aparece para escolha nova; continua legível onde já era usado | Card |

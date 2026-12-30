@@ -24,7 +24,9 @@ vendedor.'"
 Máscara de campo se registra **campo a campo**, nunca por bloco ou por tela: na mesma tela convivem campos com
 máscara da direita para a esquerda e campos sem máscara nenhuma. Generalizar aqui faz o reteste seguinte errar
 confiando no catálogo, e restaurar a base com a máscara errada grava valor errado. Diga o que foi digitado e o
-que ficou: '"7777" fica "77,77"' · '"500" fica "500,00"'. (CAND-020, promovida em 2026-12-28.) -->
+que ficou: '"7777" fica "77,77"' · '"500" fica "500,00"' — e a faixa em que ela age, quando depende do número
+de dígitos: '"12" fica 12; só a partir de 3 dígitos "225" fica "2,25"'. (CAND-020, promovida em 2026-12-28; faixa
+acrescentada em 2026-12-30, pelo 3045 r3.) -->
 
 ## Parâmetros que mudam o comportamento
 
