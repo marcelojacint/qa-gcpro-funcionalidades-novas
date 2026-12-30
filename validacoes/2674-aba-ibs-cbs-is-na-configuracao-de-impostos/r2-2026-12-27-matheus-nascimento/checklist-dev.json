@@ -1,0 +1,46 @@
+{
+  "01": [
+    [
+      "c01a",
+      "Detalhe da linha do grid (legada e .NET Core): numa configuração com reforma, mostrar ICMS, IPI, PIS e COFINS junto com \"Código Situação Tributária\" e \"Classificação Tributária\""
+    ],
+    [
+      "c01b",
+      "Configuração sem reforma: o detalhe continua só com ICMS, IPI, PIS e COFINS"
+    ]
+  ],
+  "02": [
+    [
+      "c02a",
+      "Legada, \"CST\" do IBS/CBS apagado: \"Salvar\" barra com \"Informe o CST do IBS/CBS.\" (ou grava vazio), nunca grava o CST antigo com sucesso"
+    ],
+    [
+      "c02b",
+      "Limpar o data-cst do campo quando o texto é apagado, como o \"CST do IS\" já faz"
+    ]
+  ],
+  "03": [
+    [
+      "c03a",
+      "\"CFOP\" do cabeçalho da aba IBS / CBS / IS (.NET Core): mostrar o texto inteiro, sem cortar em 1920×1080"
+    ]
+  ],
+  "04": [
+    [
+      "c04a",
+      "Dizer em que fluxo a nota chega ao \"Transmitir\" já com contas a receber, para o QA ver o aviso da trava"
+    ]
+  ],
+  "05": [
+    [
+      "c05a",
+      "DANFE: dizer se o \"Tipo de regime de apuração do IBS e da CBS\" deve vir preenchido nesta fase, e de onde"
+    ]
+  ],
+  "06": [
+    [
+      "c06a",
+      "\"Classificação Tributária\" e \"Classificação Tributária do IS\" em 768×1024 e 390×844: texto inteiro legível, inclusive no \"Visualizar\""
+    ]
+  ]
+}

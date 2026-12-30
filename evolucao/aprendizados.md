@@ -59,11 +59,11 @@ quitar; a montagem dos cenários seguinte propõe absorvê-la se cair no escopo 
 
 | Dimensão | Conta quando o card… | Rodadas sem medir | Última atualização |
 |---|---|---|---|
-| Controle negativo de permissão (usuário sem a permissão) | tem ação restrita a perfil | 1 | 2026-12-23 (card 2674 r1, não medida — CT-10, anti-IDOR por unidade de negócio: o `admin1` tem acesso às três unidades da base e não há usuário restrito) |
-| Persistência reaberta (reabrir e conferir campo a campo) | grava | 0 | 2026-12-28 (card 3045 r3, medida — CEN-09 a CEN-16 pela tela e, pela primeira vez neste card, **no banco**: o CEN-68 mostrou os quatro registros com ordem e peso vazios gravados como `NULL`, não como zero) |
+| Controle negativo de permissão (usuário sem a permissão) | tem ação restrita a perfil | 2 | 2026-12-30 (card 2674 r2, não medida — CEN-58/59, anti-IDOR por unidade de negócio: segue sem usuário restrito a uma unidade) |
+| Persistência reaberta (reabrir e conferir campo a campo) | grava | 0 | 2026-12-30 (card 2674 r2, medida — 797 e 801 relidos campo a campo nas duas telas, e o bloco de IS lido do banco pelo CEN-48) |
 | Impressão lida em todas as páginas | gera PDF | 0 | — |
-| Responsividade (1366, tablet, celular) | tem tela nova ou mudada | 0 | 2026-12-28 (card 3045 r3, medida — 21/21, com um estado a mais que a r2: o aviso do limite de 30 s sobre a janela aberta) |
-| Integração externa real (SEFAZ de homologação, sandbox) | envia algo para fora | 2 | 2026-12-23 (card 2674 r1, não medida — CEN-72, NF-e com o CFOP da configuração de reforma) |
+| Responsividade (1366, tablet, celular) | tem tela nova ou mudada | 0 | 2026-12-30 (card 2674 r2, medida — 27/27, RESP-01 MÉDIA) |
+| Integração externa real (SEFAZ de homologação, sandbox) | envia algo para fora | 0 | 2026-12-30 (card 2674 r2, medida — NF-e 22.175 e 22.176 transmitidas pelo testador e autorizadas; XML, DANFE e contas a receber conferidos) |
 | Volume (lista longa, documento com várias páginas, arquivo grande) | lista, imprime ou importa | 0 | — |
 
 **Saiu da tabela: celular físico (não emulado)** *(manutenção de 2026-12-28, Matheus Nascimento)*. Chegou a 6

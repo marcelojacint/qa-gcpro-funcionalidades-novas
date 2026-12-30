@@ -29,6 +29,7 @@ Numere `AC-01`, `AC-02`… em sequência; não renumere nem apague (o resolvido 
 | AC | Área | Defeito | Situação |
 |---|---|---|---|
 | AC-01 | PCP / Comercial / Estoque — combos de etapa | Relatório de Ficha Técnica, Produto de Terceiro e a aba "Etapas" da Referência listam as etapas de toda a base, sem filtrar o grupo econômico | ABERTO |
+| AC-02 | Faturamento — DANFE da NF-e | O quadro "INFORMAÇÕES COMPLEMENTARES" corta o texto no fim ("… / FONTE"), enquanto o XML traz o `infCpl` inteiro ("… / FONTE IBPT.") | ABERTO |
 
 ## Entradas
 
@@ -74,3 +75,19 @@ Numere `AC-01`, `AC-02`… em sequência; não renumere nem apague (o resolvido 
 - **Prints:** `validacoes/3045-aba-esquadrias-na-etapa/r1-2026-12-24-matheus-nascimento/prints/P03-homolog-grid-etapa-sem-colunas-novas.png`
   (a grid da REPUBLICA com 1 registro) e `P07-homolog-combo-etapa-final-parametros.png` (o combo que filtra certo,
   para contraste)
+
+### AC-02 — DANFE corta o texto das informações complementares
+
+- **Situação:** ABERTO
+- **Onde:** Faturamento → NF-e → DANFE → quadro "DADOS ADICIONAIS" → "INFORMAÇÕES COMPLEMENTARES"
+- **Como reproduzir:** emitir e transmitir uma NF-e da FRAN PLUS (Simples Nacional) com o CFOP 5101 "VENDA DE
+  PRODUÇÃO" → abrir o DANFE → ler o fim do texto das informações complementares e comparar com o `infCpl` do XML
+- **Observado:** o DANFE para em "TOTAL APROXIMADO DE TRIBUTOS FEDERAIS, ESTADUAIS E MUNICIPAIS: R$ 44,98 / FONTE"
+  (NF-e 22.176) e "… R$ 56,48 / FONTE" (NF-e 22.175); o XML das duas termina em "/ FONTE IBPT.". A última linha
+  do texto não sai no DANFE.
+- **Esperado:** o DANFE imprime o `infCpl` inteiro, como está no XML.
+- **Por que não é do card:** acontece igual na nota **sem** reforma (22.176, CFOP desmarcado), e o texto cortado é
+  o do Simples Nacional e do IBPT, que o card 2674 não toca. Decisão do testador, 2026-12-30.
+- **Ocorrências:** card 2674 r2, 2026-12-29 e 2026-12-30, Matheus Nascimento (NF-e 22.175 e 22.176, homolog)
+- **Prints:** `validacoes/2674-aba-ibs-cbs-is-na-configuracao-de-impostos/r2-2026-12-27-matheus-nascimento/prints/P53-homolog-danfe-nf22175-cfop5101-com-reforma.png`
+  e `P55-homolog-danfe-nf22176-cfop5101-sem-reforma.png`; XMLs em `anexos-testador/` da mesma pasta

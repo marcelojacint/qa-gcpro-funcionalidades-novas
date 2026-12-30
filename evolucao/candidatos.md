@@ -46,7 +46,7 @@ Numere em sequência (`CAND-001`, `CAND-002`…) e não renumere: o número é c
 Última auditoria: 2026-12-28 (Matheus Nascimento: promovidas CAND-001+009+016 fundidas, CAND-003, CAND-005,
 CAND-006, CAND-017 e a nova CAND-020; CAND-002 descartada por virar terreno; CAND-019 passou a CONFIRMADO com três
 cards. Critério de promoção revisto no mesmo dia. Ativos que seguem CANDIDATO: 004, 007, 008, 010, 011, 012, 013,
-014, 015, 018). Acrescentadas no encerramento do 3045 r3, 2026-12-28: CAND-021 e CAND-022.
+014, 015, 018). Acrescentadas no encerramento do 3045 r3, 2026-12-28: CAND-021 e CAND-022. Acrescentadas no encerramento do 2674 r2, 2026-12-30: CAND-023, CAND-024 e CAND-025.
 
 ### CAND-001 — Modal aberta bloqueia a navegação e os prints da leva seguinte mostram a tela anterior, sem erro: fechar e confirmar o fechamento antes de sair da tela
 
@@ -536,3 +536,55 @@ cards. Critério de promoção revisto no mesmo dia. Ativos que seguem CANDIDATO
 - **Mudança proposta:** aceitar `FORA DO ESCOPO` nos dois conferidores, exigindo o motivo na coluna Homolog (como
   já se exige do NÃO VERIFICADO) e contando o cenário como verificado para efeito de resultado; e dizer no passo 4
   da skill que só o testador põe um cenário nesse status, com a decisão no Histórico.
+
+### CAND-023 — Esperado tirado de um critério ambíguo do card passa como CONFORME: a ambiguidade deveria virar pergunta ao testador na montagem dos cenários
+
+- **Estado:** CANDIDATO
+- **Categoria:** CENÁRIOS
+- **Escopo:** `.claude/skills/qa-funcionalidade-nova/references/montar-cenarios.md` (como escrever o Esperado) e
+  `SKILL.md`, passo 2.
+- **Ocorrências:**
+  - card 2674 r2, 2026-12-28, Matheus Nascimento — o RF-16 e o CA-09 dizem "exibir Código Situação Tributária e
+    Classificação Tributária quando a configuração for de reforma", sem dizer se é no lugar das colunas antigas ou
+    além delas. Os CEN-50 (legada) e CEN-98 (.NET Core) foram escritos com o esperado colado nessa letra e passaram
+    CONFORMES. Só quando o testador olhou a tela apareceu a regra de negócio ("as duas tributações convivem; o
+    detalhe tem de mostrar as duas tabelas"), e os dois cenários viraram a **FAL-05 (MÉDIA)** — a falha principal da
+    rodada. Sem o olhar do testador, o card teria sido aprovado com o defeito.
+- **Contradições:** nenhuma. A skill já diz "sem fonte, o esperado é pergunta"; aqui havia fonte, mas ela admitia
+  dois desfechos.
+- **Mudança proposta:** na montagem, quando o critério do card admitir mais de um desfecho ("exibir X" sem dizer
+  se substitui ou acrescenta, "e afins", "quando necessário"), o Esperado não escolhe um: o cenário entra na lista
+  curta marcado "ambíguo — qual dos dois?" e a pergunta vai ao testador junto com a tabela dos testes que gravam.
+  Até a resposta, o cenário não fecha CONFORME.
+
+### CAND-024 — O `checklist-dev.json` não diz de onde vem cada item, e no reteste um pedido do QA sem fonte no card vira falso achado
+
+- **Estado:** CANDIDATO
+- **Categoria:** ENTREGA
+- **Escopo:** `.claude/skills/qa-funcionalidade-nova/references/entrega-dev.md` (passo 3, formato do checklist) e
+  `references/reteste.md` (como conferir os pontos da rodada anterior).
+- **Ocorrências:**
+  - card 2674 r2, 2026-12-28, Matheus Nascimento — o checklist da r1 (item c02a) pediu o select fechado nos **três**
+    campos de unidade tributável, quando o RF-22 do card só cobre o do IS. No reteste, os de IBS e CBS continuavam
+    texto livre, e isso apareceu como "não corrigido" — foi preciso reler o card para desfazer, e o item terminou
+    como CONF-09 aceito. Custou uma leva de leitura e quase reprovou o card por algo que o card não pede.
+- **Contradições:** nenhuma.
+- **Mudança proposta:** cada ajuste do `checklist-dev.json` leva a fonte — `["c02a", "ajuste", "card RF-22"]`,
+  `"modelo"`, `"padrão"` ou `"sugestão do QA"` —, e o relatório do dev separa o que faz o card voltar do que é
+  recomendação. No reteste, ponto com fonte "sugestão do QA" que não foi feito não vira falha.
+
+### CAND-025 — O `gerar_relatorio_dev.py` perde o print quando o texto alternativo tem `\|` e não avisa: a falha vai ao dev com imagem quebrada
+
+- **Estado:** CANDIDATO
+- **Categoria:** SCRIPT
+- **Escopo:** `.claude/skills/qa-funcionalidade-nova/scripts/gerar_relatorio_dev.py` (leitura das imagens dos
+  itens).
+- **Ocorrências:**
+  - card 2674 r2, 2026-12-30, Matheus Nascimento — o P44 da FAL-05 estava numa célula de tabela com o texto
+    alternativo `"Código Situação Tributária \| Classificação Tributária"` (a barra escapada que a skill manda
+    usar dentro de tabela). O script cortou a imagem no `\|`, escreveu no `relatorio-dev.md` um "![P44 …" sem fim e
+    **não copiou o print para `anexos-dev/`**, sem aviso. Só se notou lendo o rascunho; o print da principal falha
+    da rodada teria ido ao dev quebrado. Corrigido à mão (trocando `\|` por "/" no texto alternativo).
+- **Contradições:** a própria skill pede `\|` dentro de célula de tabela ("Escrita do relatório").
+- **Mudança proposta:** o script reconhece `\|` dentro do texto alternativo (casar até `](prints/`), e avisa quando
+  um print citado num item não foi parar em `anexos-dev/`.
