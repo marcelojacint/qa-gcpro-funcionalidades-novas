@@ -63,11 +63,11 @@ quitar; a montagem dos cenários seguinte propõe absorvê-la se cair no escopo 
 
 | Dimensão | Conta quando o card… | Rodadas sem medir | Última atualização |
 |---|---|---|---|
-| Controle negativo de permissão (usuário sem a permissão) | tem ação restrita a perfil | 2 | 2026-12-30 (card 2674 r2, não medida — CEN-58/59, anti-IDOR por unidade de negócio: segue sem usuário restrito a uma unidade) |
-| Persistência reaberta (reabrir e conferir campo a campo) | grava | 0 | 2026-12-30 (card 2674 r2, medida — 797 e 801 relidos campo a campo nas duas telas, e o bloco de IS lido do banco pelo CEN-48) |
+| Controle negativo de permissão (usuário sem a permissão) | tem ação restrita a perfil | 3 | 2026-12-31 (card 2674 r3, não medida — CEN-58/59, anti-IDOR por unidade de negócio: terceira rodada sem usuário restrito a uma unidade) |
+| Persistência reaberta (reabrir e conferir campo a campo) | grava | 0 | 2026-12-31 (card 2674 r3, medida — 804 e 805 relidos campo a campo, 140 e 797 regravadas e relidas) |
 | Impressão lida em todas as páginas | gera PDF | 0 | — |
-| Responsividade (1366, tablet, celular) | tem tela nova ou mudada | 0 | 2026-12-30 (card 2674 r2, medida — 27/27, RESP-01 MÉDIA) |
-| Integração externa real (SEFAZ de homologação, sandbox) | envia algo para fora | 0 | 2026-12-30 (card 2674 r2, medida — NF-e 22.175 e 22.176 transmitidas pelo testador e autorizadas; XML, DANFE e contas a receber conferidos) |
+| Responsividade (1366, tablet, celular) | tem tela nova ou mudada | 0 | 2026-12-31 (card 2674 r3, medida — 27/27, RESP-02 BAIXA; r2 RESP-01 corrigido) |
+| Integração externa real (SEFAZ de homologação, sandbox) | envia algo para fora | 0 | 2026-12-31 (card 2674 r3, medida — NF-e 22.181 e 22.182 do Simples autorizadas; Regime Normal e MEI sem emitente configurado) |
 | Volume (lista longa, documento com várias páginas, arquivo grande) | lista, imprime ou importa | 0 | — |
 
 **Saiu da tabela: celular físico (não emulado)** *(manutenção de 2026-12-28, Matheus Nascimento)*. Chegou a 6

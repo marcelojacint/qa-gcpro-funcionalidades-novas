@@ -1,0 +1,8 @@
+{
+  "01": [
+    ["c01a", "Crédito presumido (legada): ao apagar o código, zerar também o percentual do mesmo painel, ou barrar o \"Salvar\" com percentual sem código"]
+  ],
+  "02": [
+    ["c02a", "Tabela \"ALÍQUOTAS IBS E CBS\" em 390×844: \"50,00\" e \"0,6150%\" inteiros, sem o \"%\" sobreposto ou cortado, também no \"Visualizar\""]
+  ]
+}

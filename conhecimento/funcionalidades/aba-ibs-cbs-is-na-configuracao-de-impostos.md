@@ -90,6 +90,10 @@ Medido CST a CST nas **duas** telas, com o mesmo resultado:
   12, 13 — faltam o 5, o 6 e o 9) e a do CBS traz **11** (1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13 — faltam o 7 e o
   8). Não é falta de carga: é o filtro certo. A mesma separação nas duas telas. *(card 2674 r1, 2026-12-23;
   conferida código a código na .NET Core em r2)*
+- **Apagar o código do crédito presumido e salvar grava vazio** (legada, PR 783): reaberto, o campo mostra **"0"**, o
+  mesmo que uma configuração que nunca teve crédito. Editar sem mexer no crédito mantém o código. Mas o
+  **percentual continua gravado** sem código (10,00 / 20,00 na 804) — OBS-04 da r3, sugestão de zerar junto.
+  *(card 2674 r3, 2026-12-31)*
 
 ### Ad rem
 
@@ -160,15 +164,18 @@ salvamento travado) não vale mais.
   IBS/CBS.", depois "Selecione a Classificação Tributária do IBS/CBS.". **Na .NET Core vêm os dois juntos**, numa
   faixa "ATENÇÃO", com a borda de erro (`uk-form-danger`) nos dois campos. Os obrigatórios antigos da tela
   (`idIpi`, `idEnquadramentoLegalIpi`, `idPis`, `idCofins`) continuam exigidos. *(card 2674 r1 e r2)*
-- **No grid, a linha de uma configuração com reforma expande só com "Código Situação Tributária | Classificação
-  Tributária"**; a linha sem reforma segue com "ICMS | IPI | PIS | COFINS". **As duas não aparecem juntas** — e é
-  isso que o testador apontou como errado na r2: os impostos antigos continuam cadastrados e obrigatórios, mas
-  somem do detalhe. **(FAL-05 do card 2674 r2 — em aberto)** *(card 2674 r2, 2026-12-28, decisão do testador)*
+- **No grid, a linha de uma configuração com reforma expande com as duas tabelas**: "ICMS | IPI | PIS | COFINS" e,
+  abaixo, "Código Situação Tributária | Classificação Tributária", nas duas telas; a linha sem reforma segue só com
+  a primeira. Na r2 a reforma **trocava** uma pela outra (FAL-05), corrigido pelo PR 783. *(card 2674 r2 e r3)*
 - O modo **"Visualizar"** de um registro com reforma abre com as **4 abas** e tudo bloqueado. Na .NET Core o
   bloqueio é um `<fieldset disabled>` que trava os **34** campos da aba, some com as lupas e deixa só o "FECHAR".
-- **Apagar o texto do campo "CST" do IBS/CBS na legada não apaga o valor**: ele continua no atributo `data-cst`,
-  o "Salvar" confirma sucesso e o CST antigo volta na reabertura. Na .NET Core e no campo gêmeo "CST do IS" o
-  mesmo gesto limpa de verdade e barra o salvamento. **(FAL-04 do card 2674 r2 — em aberto)**
+- **Apagar o "CST" do IBS/CBS limpa também a Classificação e o "Salvar" barra com "Informe o CST do IBS/CBS."**, no
+  "+ NOVO" e no "Editar", nas duas telas. Na r2 a legada gravava o CST antigo do `data-cst` com mensagem de sucesso
+  (FAL-04), corrigido pelo PR 783. **Passar pelo campo CST com Tab, sem alterar, não limpa a Classificação.**
+  *(card 2674 r3, 2026-12-31)*
+- **.NET Core: a descrição do CFOP e a Classificação Tributária (IBS/CBS e IS) aparecem inteiras em texto abaixo do
+  campo**, também no "Visualizar" — resolve o corte da r2 (OBS-01 e RESP-01) em 1920, 768 e 390.
+  *(card 2674 r3, 2026-12-31)*
 
 ### Desligar a reforma
 
@@ -178,7 +185,32 @@ salvamento travado) não vale mais.
   texto do card é que muda. Confirmado também na .NET Core. *(card 2674 r1, 2026-12-23, decisão do testador;
   r2 na .NET Core)*
 
-### NF-e (entrega de 29/12/2026)
+### NF-e — regra corrigida em 31/12/2026 (PR 794)
+
+A regra de 29/12 (abaixo, em histórico) somava o IBS/CBS ao total já em 2026. O PR **794** ("Hml/danfe simples
+crystal", merge na `homolog` em 31/12) a corrigiu — testador: "o desenvolvedor tinha feito errado". Fonte: plano
+`Documentacao/plans/2026-12-30-danfe-nt2026010-v110-plan.md`, seção 2 ("Regra definida com o Matheus em
+31/12/2026").
+
+| Emitente | CFOP não marcado | Marcado, até 28/02/2027 | Marcado, a partir de 01/03/2027 |
+|---|---|---|---|
+| Simples (CRT 1 e 2) e Regime Normal (CRT 3) | sem IBS/CBS, leiaute atual (o informativo 0,10%/0,90% acabou) | alíquotas do cadastro no XML, **sem somar**; leiaute novo | soma ao `vNFTot`, à fatura e ao contas a receber |
+| MEI (CRT 4) | sem IBS/CBS | marcação ignorada | igual |
+
+- **Medido no Simples (FRAN PLUS, configuração 309), 31/12:** NF-e **22.181**, CFOP marcado, três itens (R$ 79,64):
+  `IBSCBS` em cada item (CST 000, cClassTrib 000001, IBS UF 0,10%, CBS 0,90%, arredondado por item), `IBSCBSTot`
+  0,08 / 0,72, **sem `vNFTot`**, `vNF` = `vPag` = 79,64, sem `infAdFisco`; DANFE no leiaute novo com os quadros
+  preenchidos e "VALOR TOTAL DA NOTA" 79,64; título **22181/A** de 79,64 no Contas a Receber. NF-e **22.182**, a
+  309 com a reforma desmarcada: XML sem nenhum grupo de IBS/CBS, total = produtos, DANFE no leiaute atual.
+  *(card 2674 r3, 2026-12-31)*
+- A data de início vem de `IbsCbs:DataInicioCobranca` (ver Parâmetros). A trava de transmissão da nota da Venda/OS
+  com CFOP marcado **só existe a partir dessa data**.
+- Plano, também: CFOP marcado com cadastro inativo ou sem CST **bloqueia a transmissão** com a lista dos CFOPs; NF-e
+  de ajuste (finalidade 3) nunca leva o grupo; nota mista — um item marcado basta para o leiaute novo; Regime
+  Normal sem o grupo pode tomar a **rejeição 1115** da SEFAZ de homologação (limite conhecido do plano).
+- O leiaute do DANFE é do card **2072**, não deste.
+
+**Histórico — regra de 29/12/2026 (substituída):**
 
 - **CFOP marcado** com "Nova Reforma Tributária": o item leva o grupo `IBSCBS` com o CST, a `cClassTrib` e as
   alíquotas da configuração, e os totais levam o `IBSCBSTot`. O IBS/CBS **soma ao total** pelo campo `vNFTot`
@@ -209,6 +241,10 @@ Operação", "Situação"), rodapé **"Total: N registro(s)"**, paginação de 1
 - **"Tributa Imposto Seletivo (IS)"** (checkbox do bloco IS, padrão desmarcado): habilita a cascata do IS. Desde
   24/12 não trava mais o salvamento; segundo o dev, num ambiente **sem** a tabela oficial ele nasceria
   desabilitado com aviso — estado que esta homolog já não tem como produzir.
+- **`IbsCbs:DataInicioCobranca`** (Web.config do `GPI.Web`; `IbsCbs__DataInicioCobranca` no sistema novo), padrão
+  **2027-03-01**, comparado com a data de emissão: antes dela o IBS/CBS vai ao XML sem somar; depois, soma ao total,
+  à fatura e ao contas a receber. Só o dev muda, na homolog, a pedido ("me avise que eu antecipo a data").
+  *(PR 794, card 2674 r3)*
 - **CST 620**: único que abre a monofasia e, com ela, os seis campos de ad rem de IBS e CBS.
 - **CSTs 515, 620, 800, 810 e 811 não salvam** desde a entrega de 29/12/2026, nas duas telas: o "Salvar" barra com
   "O CST NNN ainda não pode ser usado: o sistema não gera a nota fiscal com ele. Escolha outro CST." (toastr na
@@ -240,18 +276,31 @@ Operação", "Situação"), rodapé **"Total: N registro(s)"**, paginação de 1
   **só neste card** (CONF-08 e CONF-09). Não viraram regra geral.
 - **O cálculo da NF-e é exercitado na FRAN PLUS**, não na LOJA: é por ela que se emite nota em homologação.
 
+*(Matheus Nascimento, 2026-12-31, card 2674 r3)*
+
+- **A regra do cálculo foi definida com o testador** (plano do PR 794): Simples marcado leva o IBS/CBS sem somar até
+  01/03/2027; não marcado sai sem nada; MEI ignora a marcação.
+- **Apagar o código do crédito presumido e deixar o percentual** é observação (OBS-04), não falha.
+- **Valores da tabela de alíquotas cortados pelo "%" no celular** é problema BAIXA de responsividade (RESP-02 da r3),
+  embora a r2 os tivesse dado como legíveis.
+- A **797** fica como massa; a **309** fica com a reforma **desmarcada** (estado da produção).
+
 ## Massa útil
 
-- **Configuração 797** — CFOP 5401, natureza "QA 2674 R2", unidade **LOJA**, criada na legada para a r2: reforma
-  marcada, CST 200/200001, alíquotas 1,23 / 4,56 / 7,89, `AdRemIS = 1234,5678`, `UnidadeTributavelIS = KG`.
-  **A excluir no encerramento da r2.**
+- **Configuração 797** — CFOP 5401, natureza "QA 2674 R2", unidade **LOJA** na legada (= "L A MASO ME", unidade 2,
+  na .NET Core; filtre por ela e pelo CFOP 5401, a grid pagina de 10 em 10): reforma marcada, CST 200/200001,
+  alíquotas 1,23 / 4,56 / 7,89, redução de 50,00 no IBS Estadual (r3), `AdRemIS = 1234,5678`,
+  `UnidadeTributavelIS = KG`. **Mantida como massa** (decisão do testador, r3).
+- **Configurações 804** ("QA 2674 R3", legada) e **805** ("QA 2674 R3 NET", .NET Core) — criadas e **já excluídas**
+  na r3.
 - **Configuração 799** — criada e **já excluída** na .NET Core (CEN-102). Era a única da base com CST 620.
 - **Configuração 801** — "QA 2674 R2 NET2", criada e **já excluída** na .NET Core (CEN-115), em 29/12.
 - **Configuração 309** — CFOP 5101, natureza "VENDA DE PRODUÇÃO", unidade **FRAN PLUS**, com reforma (CST
   000/000001, IBS estadual 0,10, municipal 0,00, CBS 0,90 — carga efetiva total 1,0000%). **Alterada na r2** pelo
   testador para o teste de NF-e: "Tributa IS" marcado, CST do IS 000/000001, alíquota 3,50, ad rem 1234,5678, KG.
-  Em 30/12, também com "Nova Reforma Tributária" **desmarcada** (M8.3, NF-e 22.176 sem IBS/CBS). **A desfazer no
-  encerramento da r2**: remarcar a reforma, desmarcar "Tributa IS" e salvar.
+  Em 30/12, também com "Nova Reforma Tributária" **desmarcada** (M8.3, NF-e 22.176 sem IBS/CBS). Na r3 o testador
+  remarcou para a NF-e 22.181 e desmarcou de novo para a 22.182; **fica desmarcada** (decisão do testador, 31/12) —
+  remarque antes de testar nota com CFOP marcado.
 - **Configuração 400** — CFOP 5102, "VENDA DE MERCADORIA ADQUIRIDA", FRAN PLUS, com reforma (CST 000/000001).
 - Na FRAN PLUS há uma segunda configuração **CFOP 5101**, "VENDA DE PRODUÇÃO P/ NÃO CONTRIBUINTE", **sem
   reforma** (ICMS 102 / IPI 53 / PIS 7 / COFINS 7): serve de **controle** nos testes de nota, e foi com ela que o
@@ -270,11 +319,18 @@ Operação", "Situação"), rodapé **"Total: N registro(s)"**, paginação de 1
 
 ## Ainda não visto
 
+- **Notas do Regime Normal** com CFOP marcado, não marcado, mista e agrupada: a unidade do Regime Normal ainda não
+  tem as informações fiscais na homolog. *(fez falta: card 2674 r3, CEN-121 a CEN-124)*
+- **Nota de MEI com CFOP marcado** (a marcação deve ser ignorada): "MEI tem cliente" na homolog, não testado.
+  *(card 2674 r3, CEN-132)*
+- **O IBS/CBS somando ao total, à fatura e ao contas a receber**, a trava da Venda/OS e o CST 620/base de cálculo de
+  2027: só com a data de cobrança antecipada pelo dev na homolog — pedir a ele. *(card 2674 r3, CEN-106, CEN-107,
+  CEN-119, CEN-125)*
+- **CFOP marcado com a configuração inativa barrando a transmissão** (plano do PR 794). *(card 2674 r3, CEN-133)*
+
 - **Nota com CFOP marcado e frete, seguro, outras despesas ou desconto**, de preferência de emitente do regime
   normal (com ICMS/PIS/COFINS destacados), para medir a base de cálculo do IBS/CBS. As notas da r2 tinham esses
   valores em zero. *(fez falta: card 2674 r2, CEN-107)*
-- **A trava de transmissão com contas a receber**: falta o dev dizer em que fluxo a nota chega ao "Transmitir" já
-  com título (OBS-02 da r2).
 - **O comportamento de 2027** *(leitura de 28/12, antes da entrega de 29/12 — desde então as notas de 2026 já
   levam IBS/CBS quando o CFOP está marcado)* (CST 620 fora do grupo comum; base de cálculo com frete, seguro, despesas e
   desconto, menos ICMS/PIS/COFINS): **não é mensurável em 2026** — o XML de uma nota de hoje não traz grupo de

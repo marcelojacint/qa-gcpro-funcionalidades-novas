@@ -261,13 +261,21 @@ disabled>`. Ativos que seguem CANDIDATO: 007, 008, 010, 011, 012, 013, 014, 015,
     ser cadastrável) e entraram 12 cenários novos. Desta vez a entrega foi achada porque a rodada foi retomada
     relendo o card; nada no encerramento mandava. *(somada na auditoria de 2026-12-30, lendo a coluna "Previsões
     erradas" das métricas)*
+  - card 2674 r3, 2026-12-31, Matheus Nascimento — o passo a passo M2 (notas da FRAN PLUS, transmitem à SEFAZ) foi ao
+    testador com o esperado do comentário do dev de 12:55 no card irmão 2072 ("Simples e MEI: a nota sai sem
+    IBS/CBS"). O PR 794, vinculado aos cards 2072 e 2674, entrou na homolog quase ao mesmo tempo e inverteu a regra
+    (Simples marcado passa a levar o IBS/CBS sem somar). Quem avisou foi o testador ("Houve um ajuste de regra"); a
+    releitura dos **PRs vinculados** achou o plano novo e o M2 foi reenviado antes de qualquer nota emitida. A fonte
+    da mudança não foi comentário do card, e sim o PR e o plano versionado nele.
 - **Contradições:** nenhuma. A `qa-triagem-legado` já manda ler o comentário de entrega do dev, mas só no começo:
   o que falta é a releitura no fim.
 - **Mudança proposta:** no passo 1 do encerramento da `qa-funcionalidade-nova`, antes de montar a mensagem de
   pendências: "releia os comentários do card (`wit_work_item`, comentários) e compare com os critérios que geraram
   os cenários. Comentário novo desde a triagem — entrega do dev, ajuste, resposta do gestor — pode mudar o
   esperado: registre a diferença no Histórico e corrija o cenário antes de encerrar. Comentário que chegou depois
-  de o passo a passo ter ido ao testador exige avisá-lo do que mudou."
+  de o passo a passo ter ido ao testador exige avisá-lo do que mudou." *(estendida em 2026-12-31, card 2674 r3: reler
+  também os PRs vinculados ao card e aos cards irmãos — `repo_pull_request` com `includeWorkItemRefs` — e fazer essa
+  releitura também **antes de mandar um passo a passo que grava ou transmite**, não só no encerramento)*
 
 ### CAND-011 — Filtro de combo "provado" com um só registro do lado filtrado: o cenário passa com filtro e sem, e o passo a passo não pede a segunda massa
 
